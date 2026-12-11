@@ -1,0 +1,3023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#000000" />
+  <title>Wallet</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #000000;
+      --text: #ffffff;
+      --muted: rgba(255, 255, 255, 0.56);
+      --card-w: min(404px, 92vw);
+      --card-h: clamp(214px, calc(var(--card-w) * 0.63), 254px);
+      --radius: 13px;
+      --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-liquid: cubic-bezier(0.22, 1.38, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: #000000;
+      color: var(--text);
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      position: relative;
+      height: 100dvh;
+      width: 100%;
+      background: #000000;
+      overflow: hidden;
+    }
+
+    .view {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+    }
+    .view.active { display: flex; }
+
+    .boot-screen {
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: #000000;
+    }
+    .spinner {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-top-color: #ffffff;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* TRUE APPLE LIQUID GLASS BUTTONS */
+    .water-pill {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background:
+        radial-gradient(circle 42px at var(--bx, 50%) var(--by, 20%), rgba(255, 255, 255, 0.14), transparent 72%),
+        rgba(255, 255, 255, 0.015);
+      backdrop-filter: blur(4px) saturate(170%) contrast(1.1);
+      -webkit-backdrop-filter: blur(4px) saturate(170%) contrast(1.1);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.82);
+      cursor: pointer;
+      box-shadow:
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.9),
+        inset 0 -1.5px 2px rgba(255, 255, 255, 0.42),
+        inset 0 0 10px rgba(0, 0, 0, 0.56),
+        0 10px 26px rgba(0, 0, 0, 0.55);
+      transition: transform 0.38s var(--ease-liquid), box-shadow 0.25s ease;
+    }
+
+    .water-pill.icon-only { width: 34px; height: 34px; padding: 0; }
+    .water-pill.lg { padding: 12px 20px; font-size: 14px; }
+
+    .water-pill > *,
+    .water-dock > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    .blink-lens .water-pill,
+    .blink-lens .water-dock {
+      backdrop-filter: url(#waterLens) blur(1.8px) saturate(175%) contrast(1.12);
+      -webkit-backdrop-filter: url(#waterLens) blur(1.8px) saturate(175%) contrast(1.12);
+    }
+
+    .water-pill::after,
+    .water-dock::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.25px;
+      background: conic-gradient(
+        from 142deg at 50% 50%,
+        rgba(255, 255, 255, 0.96) 0deg,
+        rgba(255, 255, 255, 0.14) 68deg,
+        rgba(255, 255, 255, 0.03) 128deg,
+        rgba(255, 255, 255, 0.74) 184deg,
+        rgba(255, 255, 255, 0.1) 248deg,
+        rgba(255, 255, 255, 0.03) 304deg,
+        rgba(255, 255, 255, 0.96) 360deg
+      );
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .water-pill::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 14%;
+      right: 14%;
+      height: 24%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .water-pill:hover {
+      box-shadow:
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.98),
+        inset 0 -1.5px 2px rgba(255, 255, 255, 0.56),
+        inset 0 0 9px rgba(0, 0, 0, 0.45),
+        0 12px 30px rgba(0, 0, 0, 0.65);
+    }
+    .water-pill:active { transform: scaleX(1.07) scaleY(0.9); }
+
+    .btn-liquid-ripple {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.35) 0%, transparent 72%);
+      transform: translate(-50%, -50%) scale(0);
+      pointer-events: none;
+      z-index: 1;
+      animation: btnLiquidWave 0.55s var(--ease-apple) forwards;
+    }
+    @keyframes btnLiquidWave {
+      0%   { transform: translate(-50%, -50%) scale(0.15); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(3.2); opacity: 0; }
+    }
+
+    /* LANDING PAGE */
+    .landing-scroll {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .landing-scroll::-webkit-scrollbar { display: none; }
+
+    .landing-nav {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 18px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.6px;
+    }
+    .nav-logo-badge {
+      width: 30px;
+      height: 22px;
+      border-radius: 5px;
+      background: linear-gradient(135deg, #f3f4f6 0%, #9ca3af 100%);
+      box-shadow: inset 0 1px 0 #fff, 0 4px 12px rgba(255,255,255,0.12);
+    }
+
+    .landing-hero {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 24px 18px 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.04);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.78);
+      letter-spacing: 0.3px;
+      margin-bottom: 16px;
+    }
+    .eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 8px #34d399;
+    }
+
+    .hero-title {
+      font-size: clamp(31px, 7vw, 50px);
+      font-weight: 700;
+      letter-spacing: -1.3px;
+      line-height: 1.08;
+      background: linear-gradient(180deg, #ffffff 30%, rgba(255, 255, 255, 0.62) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 14px;
+    }
+
+    .hero-sub {
+      max-width: 470px;
+      font-size: clamp(13.5px, 3.6vw, 15.5px);
+      line-height: 1.55;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+
+    .primary-solid-btn {
+      padding: 12px 22px;
+      border-radius: 999px;
+      border: none;
+      background: #ffffff;
+      color: #000000;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(255, 255, 255, 0.16);
+      transition: transform 0.28s var(--ease-apple), opacity 0.2s;
+    }
+    .primary-solid-btn:active { transform: scale(0.95); }
+
+    .hero-card-stage {
+      width: var(--card-w);
+      height: var(--card-h);
+      perspective: 1300px;
+      margin-bottom: 10px;
+    }
+    .hero-card-hint {
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.42);
+      margin-bottom: 28px;
+    }
+
+    .feature-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      text-align: left;
+    }
+    .feature-tile {
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .feature-tile h3 { font-size: 14px; font-weight: 700; margin-bottom: 5px; }
+    .feature-tile p { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+
+    /* LOGIN / SIGN UP VIEW */
+    .auth-shell {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(20px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .auth-top-back {
+      width: 100%;
+      max-width: 410px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 410px;
+      padding: 24px 22px;
+      border-radius: 22px;
+      background: rgba(18, 19, 23, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.25),
+        0 28px 60px rgba(0, 0, 0, 0.9);
+    }
+
+    .auth-card h2 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+    }
+    .auth-sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 18px;
+    }
+    .auth-tab {
+      padding: 9px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .auth-tab.active {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    .auth-msg {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      margin-bottom: 14px;
+    }
+    .auth-msg.err {
+      display: block;
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.36);
+      color: #fda4af;
+    }
+    .auth-msg.ok {
+      display: block;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.36);
+      color: #6ee7b7;
+    }
+
+    .pw-wrap { position: relative; }
+    .pw-wrap input { padding-right: 44px; }
+    .pw-toggle {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+    }
+
+    .auth-foot-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .text-link {
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* WALLET VIEW */
+    .stack-scroll {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scroll-snap-type: y mandatory;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      scrollbar-width: none;
+      z-index: 1;
+    }
+    .stack-scroll::-webkit-scrollbar { display: none; }
+
+    .stack-track {
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      padding-left: 14px;
+      padding-right: 14px;
+    }
+
+    .top-bar {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 540px;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 20;
+      pointer-events: none;
+    }
+    .top-bar::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100vw;
+      bottom: -44px;
+      background: linear-gradient(
+        180deg,
+        #000000 0%,
+        #000000 54%,
+        rgba(0, 0, 0, 0.9) 68%,
+        rgba(0, 0, 0, 0.58) 81%,
+        rgba(0, 0, 0, 0.22) 92%,
+        rgba(0, 0, 0, 0) 100%
+      );
+      pointer-events: none;
+      z-index: 0;
+    }
+    .top-bar > * { position: relative; z-index: 1; pointer-events: auto; }
+
+    .brand h1 {
+      font-size: clamp(24px, 5vw, 30px);
+      font-weight: 700;
+      letter-spacing: -0.7px;
+      color: #ffffff;
+    }
+    .brand p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .header-actions { display: flex; align-items: center; gap: 7px; }
+
+    .empty-vault {
+      width: var(--card-w);
+      padding: 28px 22px;
+      border-radius: var(--radius);
+      border: 1px dashed rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.03);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .empty-vault h3 { font-size: 17px; font-weight: 700; }
+    .empty-vault p { font-size: 13px; color: var(--muted); line-height: 1.45; margin-bottom: 6px; }
+
+    .card-slot {
+      width: var(--card-w);
+      height: var(--card-h);
+      scroll-snap-align: center;
+      perspective: 1400px;
+      flex-shrink: 0;
+    }
+
+    .card-stage {
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      will-change: transform, opacity;
+    }
+
+    .card-flipper {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.62s var(--ease-apple);
+      cursor: pointer;
+      will-change: transform;
+    }
+    .card-flipper:active { cursor: grabbing; }
+    .card-flipper.dragging { transition: none; }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+      user-select: none;
+      touch-action: pan-y;
+
+      background: var(--metal-bg);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        0 24px 48px -10px rgba(0, 0, 0, 0.85),
+        0 2px 0 -1px var(--metal-edge, #1a1c20),
+        inset 0 1px 0 rgba(255, 255, 255, 0.42),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.48);
+    }
+
+    .card-face.light-card {
+      color: #14161a;
+      border-color: rgba(255, 255, 255, 0.88);
+      box-shadow:
+        0 24px 48px -10px rgba(0, 0, 0, 0.78),
+        0 2px 0 -1px #9ca3af,
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -1px 0 rgba(15, 23, 42, 0.14);
+    }
+
+    .card-front {
+      transform: rotateY(0deg);
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 0;
+      text-align: left;
+    }
+
+    .titanium-surface {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius);
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .titanium-brushed {
+      position: absolute;
+      inset: 0;
+      opacity: 0.045;
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.6) 0px,
+          rgba(255, 255, 255, 0.6) 1px,
+          transparent 1px,
+          transparent 2.5px
+        );
+    }
+    .light-card .titanium-brushed {
+      opacity: 0.035;
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.45) 0px,
+          rgba(0, 0, 0, 0.45) 1px,
+          transparent 1px,
+          transparent 2.5px
+        );
+    }
+
+    .titanium-grain {
+      position: absolute;
+      inset: 0;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23m)'/%3E%3C/svg%3E");
+    }
+
+    .anodized-bevel {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        165deg,
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(255, 255, 255, 0.03) 26%,
+        transparent 52%,
+        rgba(255, 255, 255, 0.05) 100%
+      );
+    }
+    .light-card .anodized-bevel {
+      background: linear-gradient(
+        165deg,
+        rgba(255, 255, 255, 0.56) 0%,
+        rgba(255, 255, 255, 0.12) 28%,
+        transparent 56%,
+        rgba(255, 255, 255, 0.18) 100%
+      );
+    }
+
+    .titanium-sheen {
+      position: absolute;
+      inset: -45%;
+      background: linear-gradient(
+        115deg,
+        transparent 38%,
+        rgba(255, 255, 255, 0.04) 46%,
+        rgba(255, 255, 255, 0.16) 50%,
+        rgba(255, 255, 255, 0.04) 54%,
+        transparent 62%
+      );
+      will-change: transform;
+    }
+    .light-card .titanium-sheen {
+      background: linear-gradient(
+        115deg,
+        transparent 38%,
+        rgba(255, 255, 255, 0.14) 46%,
+        rgba(255, 255, 255, 0.52) 50%,
+        rgba(255, 255, 255, 0.14) 54%,
+        transparent 62%
+      );
+    }
+
+    .water-ripple-1, .water-ripple-2 {
+      position: absolute;
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      pointer-events: none;
+    }
+    .water-ripple-1 {
+      border: 1.5px solid rgba(255, 255, 255, 0.72);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.05) 55%, transparent 75%);
+      animation: waterWave 0.68s var(--ease-apple) forwards;
+    }
+    .water-ripple-2 {
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      animation: waterWave 0.82s 0.07s var(--ease-apple) forwards;
+    }
+    .light-card .water-ripple-1 {
+      border-color: rgba(255, 255, 255, 0.92);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.52) 0%, transparent 72%);
+    }
+    @keyframes waterWave {
+      0%   { transform: translate(-50%, -50%) scale(0.18); opacity: 0.95; }
+      100% { transform: translate(-50%, -50%) scale(4.2); opacity: 0; }
+    }
+
+    /* Front Card Elements */
+    .card-layer { position: relative; z-index: 3; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+
+    .logo-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      height: 34px; padding: 4px 11px; border-radius: 7px;
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+    }
+    .logo-pill.bare { background: transparent; padding: 2px 0; box-shadow: none; }
+    .bank-logo-img { height: 23px; width: auto; max-width: 132px; object-fit: contain; display: block; }
+    .logo-fallback { font-size: 14.5px; font-weight: 800; letter-spacing: -0.3px; color: #0f172a; }
+    .logo-fallback.light-txt { color: #ffffff; }
+
+    .card-nick-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      opacity: 0.82;
+      max-width: 155px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+    }
+    .light-card .card-nick-label { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85); opacity: 0.72; }
+
+    .card-mid { display: flex; align-items: center; justify-content: space-between; }
+    .chip-nfc-group { display: flex; align-items: center; gap: 12px; }
+    .emv-svg { width: 46px; height: 34px; display: block; filter: drop-shadow(0 1.5px 3px rgba(0, 0, 0, 0.3)); }
+
+    .card-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+    .card-details-block { min-width: 0; flex: 1; }
+
+    .card-num {
+      font-size: clamp(17px, 4.6vw, 20.5px);
+      font-weight: 600;
+      letter-spacing: 1.9px;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.14);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .light-card .card-num { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.92); }
+
+    .card-holder {
+      font-size: 10.5px; opacity: 0.78; margin-top: 6px;
+      letter-spacing: 1.1px; text-transform: uppercase; font-weight: 600;
+    }
+
+    .network-img { height: 19px; width: auto; object-fit: contain; display: block; }
+    .network-pill {
+      font-size: 9.5px; font-weight: 700; letter-spacing: 1.1px;
+      padding: 4px 8px; border-radius: 5px;
+      background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+
+    /* Titanium Card Backside */
+    .mag-stripe {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 36px;
+      background: linear-gradient(180deg, #090a0c, #16181c, #08090b);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .light-card .mag-stripe {
+      background: linear-gradient(180deg, #27272a, #3f3f46, #18181b);
+    }
+
+    .back-content {
+      position: relative;
+      z-index: 3;
+      padding: 0 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .sig-row { display: flex; align-items: center; gap: 10px; }
+
+    .sig-strip {
+      flex: 1;
+      height: 27px;
+      border-radius: 5px;
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.12),
+        rgba(255, 255, 255, 0.12) 4px,
+        rgba(255, 255, 255, 0.05) 4px,
+        rgba(255, 255, 255, 0.05) 8px
+      );
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      font-size: 10px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      opacity: 0.74;
+      font-weight: 600;
+    }
+    .light-card .sig-strip {
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(15, 23, 42, 0.07),
+        rgba(15, 23, 42, 0.07) 4px,
+        rgba(15, 23, 42, 0.02) 4px,
+        rgba(15, 23, 42, 0.02) 8px
+      );
+      border-color: rgba(15, 23, 42, 0.14);
+    }
+
+    .cvv-engraved {
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 12px;
+      font-weight: 700;
+      font-style: italic;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+    .light-card .cvv-engraved {
+      background: rgba(15, 23, 42, 0.06);
+      border-color: rgba(15, 23, 42, 0.15);
+    }
+
+    .engraved-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    .tap-copy {
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.15s;
+    }
+    .tap-copy:active { opacity: 0.55; }
+
+    .etched-lbl {
+      font-size: 9px;
+      letter-spacing: 0.75px;
+      text-transform: uppercase;
+      opacity: 0.56;
+      font-weight: 600;
+    }
+    .etched-val {
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.6px;
+      margin-top: 2px;
+    }
+    .etched-sub {
+      font-size: 11px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.85;
+      margin-top: 1px;
+    }
+
+    .back-footer {
+      position: relative;
+      z-index: 3;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .back-name-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+    }
+    .back-card-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ghost-icon-btn {
+      width: 28px; height: 28px; border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: inherit;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
+      transition: transform 0.2s var(--ease-apple);
+    }
+    .light-card .ghost-icon-btn {
+      border-color: rgba(15, 23, 42, 0.16);
+      background: rgba(15, 23, 42, 0.06);
+    }
+    .ghost-icon-btn.del { color: #fb7185; border-color: rgba(244, 63, 94, 0.35); }
+    .light-card .ghost-icon-btn.del { color: #e11d48; border-color: rgba(225, 29, 72, 0.3); }
+    .ghost-icon-btn:active { transform: scale(0.86); }
+
+    .back-rename-form { display: flex; align-items: center; gap: 6px; width: 100%; }
+    .back-rename-input {
+      flex: 1; min-width: 0; padding: 5px 9px; border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(0, 0, 0, 0.3);
+      color: inherit; font-size: 12.5px; font-weight: 600; outline: none;
+    }
+    .light-card .back-rename-input { background: rgba(255, 255, 255, 0.72); border-color: rgba(15, 23, 42, 0.26); }
+    .back-save-btn {
+      padding: 5px 10px; border-radius: 7px; border: none;
+      background: #14161a; color: #fff; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Floating Bottom Dock with Solid #000000 Backdrop + Smooth Top Fade */
+    .dock-wrap {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: center;
+      padding: 12px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+      pointer-events: none;
+    }
+    .dock-wrap::before {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100vw;
+      top: -44px;
+      background: linear-gradient(
+        0deg,
+        #000000 0%,
+        #000000 54%,
+        rgba(0, 0, 0, 0.9) 68%,
+        rgba(0, 0, 0, 0.58) 81%,
+        rgba(0, 0, 0, 0.22) 92%,
+        rgba(0, 0, 0, 0) 100%
+      );
+      pointer-events: none;
+      z-index: 0;
+    }
+    .dock-wrap.hidden { display: none; }
+
+    .water-dock {
+      pointer-events: auto;
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px;
+      border-radius: 999px;
+      background:
+        radial-gradient(circle 60px at var(--bx, 50%) var(--by, 20%), rgba(255, 255, 255, 0.14), transparent 72%),
+        rgba(255, 255, 255, 0.015);
+      backdrop-filter: blur(4px) saturate(170%) contrast(1.1);
+      -webkit-backdrop-filter: blur(4px) saturate(170%) contrast(1.1);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow:
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.9),
+        inset 0 -1.5px 2px rgba(255, 255, 255, 0.42),
+        inset 0 0 11px rgba(0, 0, 0, 0.58),
+        0 14px 36px rgba(0, 0, 0, 0.72);
+      transition: transform 0.38s var(--ease-liquid);
+    }
+    .water-dock::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 7%;
+      right: 7%;
+      height: 22%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .water-dock:has(.dock-btn:active) { transform: scaleX(1.03) scaleY(0.95); }
+
+    .dock-btn {
+      position: relative;
+      z-index: 2;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.32s var(--ease-liquid);
+    }
+    .dock-btn:hover { background: rgba(255, 255, 255, 0.08); }
+    .dock-btn:active { transform: scale(0.91); background: rgba(255, 255, 255, 0.14); }
+
+    .dock-sep {
+      position: relative;
+      z-index: 2;
+      width: 1px;
+      height: 16px;
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    /* Modals & Details Panel */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(0, 0, 0, 0.76);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .sheet {
+      width: 100%; max-width: 480px; max-height: 92dvh; overflow-y: auto;
+      background: rgba(18, 19, 23, 0.92);
+      backdrop-filter: blur(28px) saturate(140%);
+      -webkit-backdrop-filter: blur(28px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.22); border-bottom: none;
+      border-radius: 22px 22px 0 0;
+      padding: 20px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42);
+      animation: sheetSlide 0.38s var(--ease-apple);
+    }
+    @keyframes sheetSlide {
+      from { transform: translateY(100%); opacity: 0.5; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .sheet-top h2 { font-size: 19px; font-weight: 700; }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.24);
+      margin: -6px auto 14px;
+    }
+
+    .detail-bank-head { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .detail-bank-meta { min-width: 0; }
+    .detail-bank-meta h2 {
+      font-size: 18px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .detail-bank-meta span { display: block; font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+    .detail-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 16px; }
+
+    .detail-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.2s var(--ease-apple);
+    }
+    .detail-row:hover { background: rgba(255, 255, 255, 0.08); }
+    .detail-row:active { transform: scale(0.985); }
+
+    .detail-row-text { min-width: 0; flex: 1; }
+    .detail-lbl {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .detail-val {
+      font-size: 15px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.4px;
+      margin-top: 3px;
+      word-break: break-all;
+    }
+
+    .detail-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .detail-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+    .danger-pill { color: #fda4af; border-color: rgba(244, 63, 94, 0.38); }
+
+    .field { margin-bottom: 12px; text-align: left; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    .field input, .field select {
+      width: 100%; padding: 12px 14px; border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.06);
+      color: #fff; font-size: 15px; outline: none;
+      transition: border-color 0.2s;
+    }
+    .field input:focus, .field select:focus { border-color: rgba(255, 255, 255, 0.52); }
+    .field select option { background: #141519; color: #fff; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .save-primary {
+      width: 100%; margin-top: 6px; padding: 14px; border-radius: 12px;
+      border: none; background: #fff; color: #000; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    .save-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .account-avatar {
+      width: 42px; height: 42px; border-radius: 999px;
+      background: linear-gradient(135deg, #f3f4f6, #9ca3af);
+      color: #090a0d;
+      font-size: 16px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .toast {
+      position: fixed; top: calc(16px + env(safe-area-inset-top, 0px)); left: 50%;
+      transform: translateX(-50%) translateY(-90px); z-index: 120;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      color: #000;
+      padding: 9px 18px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      transition: transform 0.34s var(--ease-apple);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute; pointer-events:none;" aria-hidden="true">
+    <defs>
+      <filter id="waterLens" x="-10%" y="-10%" width="120%" height="120%" filterUnits="objectBoundingBox" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+        <feImage id="waterLensMap" x="0%" y="0%" width="100%" height="100%" preserveAspectRatio="none" result="lensMap" />
+        <feDisplacementMap in="SourceGraphic" in2="lensMap" scale="16" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <div class="app-shell" id="appShell">
+    <div id="toast" class="toast"></div>
+
+    <!-- 0. BOOT VIEW -->
+    <section class="view boot-screen active" id="bootView">
+      <div class="spinner"></div>
+    </section>
+
+    <!-- 1. LANDING PAGE VIEW -->
+    <section class="view" id="landingView">
+      <div class="landing-scroll">
+        <nav class="landing-nav">
+          <div class="nav-logo">
+            <span class="nav-logo-badge"></span>
+            <span>Wallet</span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="water-pill" onclick="openAuthView('login')">Sign In</button>
+            <button class="water-pill" onclick="openAuthView('signup')">Create Account</button>
+          </div>
+        </nav>
+
+        <div class="landing-hero">
+          <div class="hero-eyebrow">
+            <span class="eyebrow-dot"></span>
+            <span>Private Cloud Vault &bull; Isolated Per Account</span>
+          </div>
+
+          <h1 class="hero-title">Your Titanium Cards.<br/>One Crystal Vault.</h1>
+          <p class="hero-sub">
+            Store your bank cards, IBANs, Raast IDs, and mobile wallets in a personal titanium stack. Each account has its own private encrypted database.
+          </p>
+
+          <div class="hero-cta-row">
+            <button class="primary-solid-btn" onclick="openAuthView('signup')">Get Started Free</button>
+            <button class="water-pill lg" onclick="openAuthView('login')">Sign In</button>
+            <button class="water-pill lg" onclick="enterDemoMode()">Try Live Demo</button>
+          </div>
+
+          <div class="hero-card-stage">
+            <div class="card-flipper" id="landingCardFlipper" onclick="flipLandingCard()">
+              <div class="card-face card-front light-card" style="--metal-bg: linear-gradient(135deg, #f3f4f6 0%, #dfe2e8 42%, #f8f9fb 68%, #cfd4dc 100%); --metal-edge: #9da3ae;">
+                <div class="titanium-surface">
+                  <div class="titanium-brushed"></div>
+                  <div class="titanium-grain"></div>
+                  <div class="anodized-bevel"></div>
+                  <div class="titanium-sheen"></div>
+                </div>
+                <div class="card-layer card-top">
+                  <span class="logo-pill bare"><span class="logo-fallback" style="font-size:16px;">Titanium Vault</span></span>
+                  <span class="card-nick-label">Personal Account</span>
+                </div>
+                <div class="card-layer card-mid" id="landingChipMount"></div>
+                <div class="card-layer card-bottom">
+                  <div class="card-details-block">
+                    <div class="card-num">4213 8840 •••• 4412</div>
+                    <div class="card-holder">PRIVATE CLOUD &bull; RLS PROTECTED</div>
+                  </div>
+                  <div><span style="font-weight:900;font-style:italic;font-size:16px;color:#14161a;">VISA</span></div>
+                </div>
+              </div>
+              <div class="card-face card-back light-card" style="--metal-bg: linear-gradient(135deg, #f3f4f6 0%, #dfe2e8 42%, #f8f9fb 68%, #cfd4dc 100%); --metal-edge: #9da3ae;">
+                <div class="titanium-surface">
+                  <div class="titanium-brushed"></div>
+                  <div class="titanium-grain"></div>
+                  <div class="anodized-bevel"></div>
+                  <div class="titanium-sheen"></div>
+                </div>
+                <div class="mag-stripe"></div>
+                <div class="back-content">
+                  <div class="sig-row">
+                    <div class="sig-strip">PRIVATE ACCOUNT</div>
+                    <div class="cvv-engraved">CVV 418</div>
+                  </div>
+                  <div class="engraved-grid">
+                    <div>
+                      <div class="etched-lbl">Permanent Storage</div>
+                      <div class="etched-val">Isolated by User ID</div>
+                    </div>
+                    <div style="text-align:right;">
+                      <div class="etched-lbl">Sync</div>
+                      <div class="etched-val">LIVE</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="back-footer">
+                  <span class="back-card-title">Tap card to flip back</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="hero-card-hint">Tap the titanium card above to flip</p>
+
+          <div class="feature-grid">
+            <div class="feature-tile">
+              <h3>Separate Accounts</h3>
+              <p>Every email login gets an isolated database partition secured by Row Level Security.</p>
+            </div>
+            <div class="feature-tile">
+              <h3>Permanent Cloud Sync</h3>
+              <p>Add, edit, rename, or remove cards—changes save permanently across any device.</p>
+            </div>
+            <div class="feature-tile">
+              <h3>One-Tap Copy</h3>
+              <p>Instant copy for Card Numbers, IBANs, Raast IDs, and CVVs with tactile titanium audio.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. LOGIN / SIGN UP VIEW -->
+    <section class="view" id="authView">
+      <div class="auth-shell">
+        <div class="auth-top-back">
+          <button type="button" class="water-pill" onclick="showView('landingView')">&larr; Back</button>
+          <span style="font-size:12px; color:var(--muted);">Secured by Supabase</span>
+        </div>
+
+        <div class="auth-card">
+          <h2 id="authTitle">Welcome Back</h2>
+          <p class="auth-sub" id="authSub">Sign in to access your private card vault.</p>
+
+          <div class="auth-tabs">
+            <button type="button" class="auth-tab active" id="tabLogin" onclick="setAuthMode('login')">Sign In</button>
+            <button type="button" class="auth-tab" id="tabSignup" onclick="setAuthMode('signup')">Create Account</button>
+          </div>
+
+          <div class="auth-msg" id="authMsg"></div>
+
+          <form onsubmit="submitAuth(event)">
+            <div class="field" id="authNameField" style="display:none;">
+              <label>Full Name</label>
+              <input id="authName" type="text" placeholder="e.g. Ali Rehman" autocomplete="name" />
+            </div>
+            <div class="field">
+              <label>Email Address</label>
+              <input id="authEmail" type="email" required placeholder="you@example.com" autocomplete="email" />
+            </div>
+            <div class="field">
+              <label>Password</label>
+              <div class="pw-wrap">
+                <input id="authPassword" type="password" required minlength="6" placeholder="At least 6 characters" autocomplete="current-password" />
+                <button type="button" class="pw-toggle" id="pwEyeBtn" onclick="toggleAuthPw()"></button>
+              </div>
+            </div>
+            <button class="save-primary" id="authSubmitBtn" type="submit">Sign In</button>
+          </form>
+
+          <div class="auth-foot-links" id="authFootLinks">
+            <button type="button" class="text-link" onclick="sendPasswordReset()">Forgot Password?</button>
+            <button type="button" class="text-link" onclick="enterDemoMode()">Try Demo First</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. AUTHENTICATED / DEMO WALLET VIEW -->
+    <section class="view" id="walletView">
+      <header class="top-bar">
+        <div class="brand">
+          <h1>Wallet</h1>
+          <p id="cardCount">Loading cards...</p>
+        </div>
+        <div class="header-actions">
+          <button class="water-pill icon-only" id="soundBtn" title="Toggle card sounds" onclick="toggleSound()"></button>
+          <button class="water-pill" id="globalEyeBtn" onclick="toggleGlobalDetails()"></button>
+          <button class="water-pill" id="addHeaderBtn" onclick="openAddModal()"></button>
+          <button class="water-pill icon-only" id="accountBtn" title="Account" onclick="openAccountModal()"></button>
+        </div>
+      </header>
+
+      <main class="stack-scroll" id="stackScroll">
+        <div class="stack-track" id="stackTrack"></div>
+      </main>
+
+      <div class="dock-wrap" id="dockWrap">
+        <div class="water-dock">
+          <button class="dock-btn" id="dockCopyNum" onclick="copyActiveField('num', 'Number')"></button>
+          <div class="dock-sep"></div>
+          <button class="dock-btn" id="dockCopyIban" onclick="copyActiveField('iban', 'IBAN / Raast')"></button>
+          <div class="dock-sep"></div>
+          <button class="dock-btn" id="dockFlip" onclick="flipActiveCard()"></button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Card Details Panel Modal -->
+  <div class="modal-backdrop" id="detailsModal" onclick="closeDetailsModal(event)">
+    <div class="sheet" onclick="event.stopPropagation()" id="detailsSheet"></div>
+  </div>
+
+  <!-- Account Profile & Sign Out Modal -->
+  <div class="modal-backdrop" id="accountModal" onclick="closeAccountModal(event)">
+    <div class="sheet" onclick="event.stopPropagation()" id="accountSheet"></div>
+  </div>
+
+  <!-- Add Card Modal -->
+  <div class="modal-backdrop" id="addModal" onclick="closeAddModal(event)">
+    <form class="sheet" onclick="event.stopPropagation()" onsubmit="saveNewCard(event)">
+      <div class="sheet-handle"></div>
+      <div class="sheet-top">
+        <h2>Add Card or Wallet</h2>
+        <button type="button" class="water-pill icon-only" id="closeAddBtn" onclick="closeAddModal()"></button>
+      </div>
+      <div class="field">
+        <label>Bank / Mobile Wallet</label>
+        <select id="fKey" onchange="syncFormPreset()">
+          <option value="meezan">Meezan Bank (Visa)</option>
+          <option value="jazzcash">JazzCash</option>
+          <option value="easypaisa">easypaisa</option>
+          <option value="sadapay">SadaPay (Mastercard)</option>
+          <option value="nayapay">NayaPay (Visa)</option>
+          <option value="hbl">HBL (Visa)</option>
+          <option value="ubl">UBL (Visa)</option>
+          <option value="alfalah">Bank Alfalah (Visa)</option>
+          <option value="wise">Wise (Visa)</option>
+          <option value="payoneer">Payoneer (Mastercard)</option>
+          <option value="custom">Natural Titanium Card</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Card Name (Nickname)</label>
+        <input id="fNick" type="text" placeholder="e.g. Salary Meezan" />
+      </div>
+      <div class="field">
+        <label>Card Number / Mobile Account</label>
+        <input id="fNum" type="text" placeholder="4213 8840 1920 4412 or 0300 1234567" />
+      </div>
+      <div class="field">
+        <label>IBAN / Raast ID</label>
+        <input id="fIban" type="text" placeholder="PK36MEZN..." />
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Expiry / Status</label>
+          <input id="fExp" type="text" value="12/29" />
+        </div>
+        <div class="field">
+          <label>CVV / PIN Note</label>
+          <input id="fCvv" type="text" placeholder="742" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Card Holder</label>
+        <input id="fHolder" type="text" placeholder="ALI KHAN" />
+      </div>
+      <button class="save-primary" id="addSubmitBtn" type="submit">Save Card</button>
+    </form>
+  </div>
+
+  <script>
+    const memStore = {};
+    const canUseLocalStorage = (() => {
+      try {
+        const t = "__sb_test__";
+        window.localStorage.setItem(t, "1");
+        window.localStorage.removeItem(t);
+        return true;
+      } catch { return false; }
+    })();
+
+    const safeStore = {
+      getItem: k => { try { return canUseLocalStorage ? localStorage.getItem(k) : (memStore[k] ?? null); } catch { return memStore[k] ?? null; } },
+      setItem: (k, v) => { try { if (canUseLocalStorage) localStorage.setItem(k, v); else memStore[k] = String(v); } catch { memStore[k] = String(v); } },
+      removeItem: k => { try { if (canUseLocalStorage) localStorage.removeItem(k); else delete memStore[k]; } catch { delete memStore[k]; } }
+    };
+
+    const SUPABASE_URL = "https://fwnubwyipbixlmhagisc.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_4y3O07ttHS_v4mS0hBbItA_HorNKkL9";
+    const sb = window.supabase?.createClient
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+          auth: { storage: safeStore, persistSession: true, autoRefreshToken: true }
+        })
+      : null;
+
+    const SoundFX = {
+      ctx: null,
+      noiseBuf: null,
+      airNodes: null,
+      enabled: JSON.parse(safeStore.getItem("wallet_sound") ?? "true"),
+
+      unlock() {
+        if (!this.enabled) return null;
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          this.ctx = new AC();
+        }
+        if (this.ctx.state === "suspended") this.ctx.resume();
+
+        if (!this.noiseBuf) {
+          const sr = this.ctx.sampleRate;
+          const len = Math.floor(sr * 1.8);
+          const buf = this.ctx.createBuffer(1, len, sr);
+          const ch = buf.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+          for (let i = 0; i < len; i++) {
+            const w = Math.random() * 2 - 1;
+            b0 = 0.99886 * b0 + w * 0.0555179;
+            b1 = 0.99332 * b1 + w * 0.0750759;
+            b2 = 0.96900 * b2 + w * 0.1538520;
+            b3 = 0.86650 * b3 + w * 0.3104856;
+            b4 = 0.55000 * b4 + w * 0.5329522;
+            b5 = -0.7616 * b5 - w * 0.0168980;
+            const pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11;
+            b6 = w * 0.115926;
+            ch[i] = Math.max(-1, Math.min(1, pink * 0.65 + w * 0.35));
+          }
+          this.noiseBuf = buf;
+        }
+
+        if (!this.airNodes && this.ctx && this.noiseBuf) {
+          const ctx = this.ctx;
+          const src = ctx.createBufferSource();
+          src.buffer = this.noiseBuf;
+          src.loop = true;
+
+          const airFilter = ctx.createBiquadFilter();
+          airFilter.type = "bandpass";
+          airFilter.Q.value = 1.45;
+          airFilter.frequency.value = 420;
+
+          const airGain = ctx.createGain();
+          airGain.gain.value = 0;
+
+          const metalFilter = ctx.createBiquadFilter();
+          metalFilter.type = "bandpass";
+          metalFilter.Q.value = 6.2;
+          metalFilter.frequency.value = 1850;
+
+          const metalGain = ctx.createGain();
+          metalGain.gain.value = 0;
+
+          src.connect(airFilter).connect(airGain).connect(ctx.destination);
+          src.connect(metalFilter).connect(metalGain).connect(ctx.destination);
+          src.start();
+
+          this.airNodes = { airFilter, airGain, metalFilter, metalGain };
+        }
+        return this.ctx;
+      },
+
+      updateScrollAir(speed) {
+        if (!this.airNodes || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const s = this.enabled ? Math.max(0, Math.min(1, speed)) : 0;
+
+        if (s < 0.015) {
+          this.airNodes.airGain.gain.setTargetAtTime(0, now, 0.04);
+          this.airNodes.metalGain.gain.setTargetAtTime(0, now, 0.035);
+          return;
+        }
+
+        const airVol = Math.pow(s, 1.28) * 0.12;
+        const airFreq = 360 + s * 2250;
+        const metalVol = Math.pow(s, 1.45) * 0.032;
+        const metalFreq = 1680 + s * 2150;
+
+        this.airNodes.airFilter.frequency.setTargetAtTime(airFreq, now, 0.03);
+        this.airNodes.airGain.gain.setTargetAtTime(airVol, now, 0.025);
+        this.airNodes.metalFilter.frequency.setTargetAtTime(metalFreq, now, 0.03);
+        this.airNodes.metalGain.gain.setTargetAtTime(metalVol, now, 0.025);
+      },
+
+      playScrollCardPass(speed) {
+        if (!this.enabled || !this.ctx || this.ctx.state !== "running") return;
+        const ctx = this.ctx;
+        const now = ctx.currentTime;
+        const intensity = 0.35 + Math.min(0.65, speed * 0.85);
+
+        const osc = ctx.createOscillator();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(2400 + speed * 900, now);
+        osc.frequency.exponentialRampToValueAtTime(1150, now + 0.024);
+
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.018 * intensity, now + 0.002);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+
+        osc.connect(g).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.036);
+      },
+
+      playMetalFlip(toBack) {
+        if (!this.enabled) return;
+        const ctx = this.unlock();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        const src = ctx.createBufferSource();
+        src.buffer = this.noiseBuf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.Q.value = 2.5;
+        bp.frequency.setValueAtTime(toBack ? 720 : 2150, now);
+        bp.frequency.exponentialRampToValueAtTime(toBack ? 2450 : 780, now + 0.13);
+
+        const ng = ctx.createGain();
+        ng.gain.setValueAtTime(0.001, now);
+        ng.gain.linearRampToValueAtTime(0.085, now + 0.028);
+        ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.155);
+        src.connect(bp).connect(ng).connect(ctx.destination);
+        src.start(now);
+        src.stop(now + 0.17);
+
+        const settleTime = now + 0.11;
+        const bodyOsc = ctx.createOscillator();
+        bodyOsc.type = "sine";
+        bodyOsc.frequency.setValueAtTime(165, settleTime);
+        bodyOsc.frequency.exponentialRampToValueAtTime(56, settleTime + 0.055);
+        const bodyGain = ctx.createGain();
+        bodyGain.gain.setValueAtTime(0.001, settleTime);
+        bodyGain.gain.linearRampToValueAtTime(0.095, settleTime + 0.005);
+        bodyGain.gain.exponentialRampToValueAtTime(0.0001, settleTime + 0.065);
+        bodyOsc.connect(bodyGain).connect(ctx.destination);
+        bodyOsc.start(settleTime);
+        bodyOsc.stop(settleTime + 0.07);
+
+        const partials = toBack ? [2340, 3820, 6080] : [2160, 3520, 5620];
+        partials.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          osc.type = idx === 0 ? "triangle" : "sine";
+          osc.frequency.setValueAtTime(freq, settleTime);
+
+          const g = ctx.createGain();
+          const peak = 0.048 / (idx + 1);
+          const dur = 0.14 - idx * 0.025;
+          g.gain.setValueAtTime(0.0001, settleTime);
+          g.gain.linearRampToValueAtTime(peak, settleTime + 0.002);
+          g.gain.exponentialRampToValueAtTime(0.0001, settleTime + dur);
+
+          osc.connect(g).connect(ctx.destination);
+          osc.start(settleTime);
+          osc.stop(settleTime + dur + 0.01);
+        });
+      }
+    };
+
+    function initWaterButtons() {
+      const c = document.createElement("canvas");
+      c.width = 128;
+      c.height = 128;
+      const ctx = c.getContext("2d");
+      const img = ctx.createImageData(128, 128);
+      const d = img.data;
+
+      for (let y = 0; y < 128; y++) {
+        const v = (y / 127) * 2 - 1;
+        const ey = Math.max(0, (Math.abs(v) - 0.34) / 0.66);
+        const fy = Math.sign(v) * Math.pow(ey, 1.5) * 124;
+
+        for (let x = 0; x < 128; x++) {
+          const u = (x / 127) * 2 - 1;
+          const ex = Math.max(0, (Math.abs(u) - 0.62) / 0.38);
+          const fx = Math.sign(u) * Math.pow(ex, 1.5) * 124;
+
+          const idx = (y * 128 + x) * 4;
+          d[idx]     = Math.max(0, Math.min(255, Math.round(128 - fx)));
+          d[idx + 1] = Math.max(0, Math.min(255, Math.round(128 - fy)));
+          d[idx + 2] = 128;
+          d[idx + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      document.getElementById("waterLensMap")?.setAttribute("href", c.toDataURL("image/png"));
+
+      if (/Chrome|Edg|OPR/i.test(navigator.userAgent)) {
+        document.getElementById("appShell").classList.add("blink-lens");
+      }
+
+      document.addEventListener("pointermove", e => {
+        const host = e.target.closest(".water-pill, .water-dock");
+        if (!host) return;
+        const r = host.getBoundingClientRect();
+        host.style.setProperty("--bx", `${((e.clientX - r.left) / r.width * 100).toFixed(1)}%`);
+        host.style.setProperty("--by", `${((e.clientY - r.top) / r.height * 100).toFixed(1)}%`);
+      }, { passive: true });
+
+      document.addEventListener("touchstart", () => SoundFX.unlock(), { passive: true });
+      document.addEventListener("wheel", () => SoundFX.unlock(), { passive: true });
+
+      document.addEventListener("pointerdown", e => {
+        SoundFX.unlock();
+        const el = e.target.closest(".water-pill, .dock-btn");
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        const rip = document.createElement("span");
+        rip.className = "btn-liquid-ripple";
+        rip.style.left = (e.clientX - r.left) + "px";
+        rip.style.top = (e.clientY - r.top) + "px";
+        el.appendChild(rip);
+        rip.addEventListener("animationend", () => rip.remove());
+      });
+    }
+
+    const ICONS = {
+      eye: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`,
+      eyeOff: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>`,
+      plus: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+      volOn: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`,
+      volOff: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`,
+      user: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+      pencil: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>`,
+      copy: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+      check: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+      flip: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>`,
+      close: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+      trash: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`
+    };
+
+    const BANKS = {
+      meezan: {
+        name: "Meezan Bank", network: "visa_dark", light: true, bareLogo: true, edge: "#9da3ae",
+        bg: "linear-gradient(135deg, #f3f4f6 0%, #dfe2e8 42%, #f8f9fb 68%, #cfd4dc 100%)",
+        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/e/e9/Meezan_Bank_logo.png"
+      },
+      jazzcash: {
+        name: "JazzCash", network: "wallet", light: false, bareLogo: false, edge: "#16171a",
+        bg: "linear-gradient(135deg, #27272b 0%, #17171a 46%, #2f2326 74%, #121215 100%)",
+        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/4/41/JazzCash_logo_%282025%29.png"
+      },
+      easypaisa: {
+        name: "easypaisa", network: "wallet", light: false, bareLogo: false, edge: "#0c1813",
+        bg: "linear-gradient(135deg, #1b2822 0%, #111a16 46%, #22342c 74%, #0c1310 100%)",
+        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/9/9c/Easypaisa_Digital_Bank_logo.png"
+      },
+      sadapay: {
+        name: "SadaPay", network: "mastercard", light: true, bareLogo: true, edge: "#98aba7",
+        bg: "linear-gradient(135deg, #eef3f2 0%, #d8e2e0 44%, #f4f8f7 70%, #c6d5d2 100%)",
+        logoUrl: "https://crystalpng.com/wp-content/uploads/2025/09/Sadapay-Logo.png",
+        fallbackUrl: "https://cdn.brandfetch.io/domain/sadapay.pk/fallback/lettermark/theme/dark/h/400/w/400/icon?c=1bfwsmEH20zzEfSNTed"
+      },
+      nayapay: {
+        name: "NayaPay", network: "visa_light", light: false, bareLogo: false, edge: "#1e1714",
+        bg: "linear-gradient(135deg, #2d2420 0%, #1a1513 46%, #372c27 75%, #14100e 100%)",
+        logoUrl: "https://cdn.brandfetch.io/domain/nayapay.com/fallback/lettermark/theme/dark/h/400/w/400/icon?c=1bfwsmEH20zzEfSNTed"
+      },
+      hbl: {
+        name: "HBL", network: "visa_light", light: false, bareLogo: false, edge: "#0d1a19",
+        bg: "linear-gradient(135deg, #182625 0%, #0f1817 46%, #203230 75%, #0b1211 100%)",
+        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/e/ea/HBL_logo.png"
+      },
+      ubl: {
+        name: "UBL", network: "visa_light", light: false, bareLogo: true, edge: "#141820",
+        bg: "linear-gradient(135deg, #1c222e 0%, #11151d 46%, #252e3f 75%, #0c0f15 100%)"
+      },
+      alfalah: {
+        name: "Bank Alfalah", network: "visa_light", light: false, bareLogo: true, edge: "#201416",
+        bg: "linear-gradient(135deg, #2a181b 0%, #170e10 46%, #371e23 75%, #110a0c 100%)"
+      },
+      wise: {
+        name: "Wise", network: "visa_dark", light: true, bareLogo: true, edge: "#98ad9f",
+        bg: "linear-gradient(135deg, #eef6f0 0%, #d6e6da 44%, #f4faf5 70%, #c2d9c8 100%)"
+      },
+      payoneer: {
+        name: "Payoneer", network: "mastercard", light: false, bareLogo: true, edge: "#231d19",
+        bg: "linear-gradient(135deg, #2a2420 0%, #171412 46%, #352c27 75%, #120f0e 100%)"
+      },
+      custom: {
+        name: "Natural Titanium", network: "visa_light", light: false, bareLogo: true, edge: "#1b1d22",
+        bg: "linear-gradient(135deg, #32353d 0%, #1d1f24 46%, #3c404a 75%, #16181c 100%)"
+      }
+    };
+
+    const NETWORK_HTML = {
+      visa_light: `<img class="network-img" src="https://upload.wikimedia.org/wikipedia/commons/1/10/Visa_White.png" alt="VISA" onerror="this.outerHTML='<span style=&quot;font-weight:900;font-style:italic;font-size:16px;&quot;>VISA</span>'">`,
+      visa_dark: `<img class="network-img" src="https://upload.wikimedia.org/wikipedia/commons/5/5e/Visa_Inc._logo.svg" alt="VISA" onerror="this.outerHTML='<span style=&quot;font-weight:900;font-style:italic;font-size:16px;color:#1434CB;&quot;>VISA</span>'">`,
+      mastercard: `<img class="network-img" style="height:23px;" src="https://upload.wikimedia.org/wikipedia/commons/a/a4/Mastercard_2019_logo.svg" alt="Mastercard" onerror="this.outerHTML='<span style=&quot;font-weight:700;font-size:13px;&quot;>Mastercard</span>'">`,
+      wallet: `<span class="network-pill">WALLET</span>`
+    };
+
+    const DEMO_CARDS = [
+      { id: "demo_1", key: "meezan",    nick: "Meezan Salary",   num: "4213 8840 1920 4412", iban: "PK36MEZN0002810104558291", exp: "08/29", cvv: "418", holder: "DEMO USER" },
+      { id: "demo_2", key: "jazzcash",  nick: "Daily JazzCash",  num: "0301 5548921",        iban: "Raast: 03015548921",        exp: "ACTIVE", cvv: "—",   holder: "DEMO USER" },
+      { id: "demo_3", key: "easypaisa", nick: "Easypaisa Bills", num: "0345 9912044",        iban: "Raast: 03459912044",        exp: "ACTIVE", cvv: "—",   holder: "DEMO USER" },
+      { id: "demo_4", key: "sadapay",   nick: "Online Shopping", num: "5390 1122 8741 9031", iban: "PK42SADA0000003344556677", exp: "11/28", cvv: "904", holder: "DEMO USER" }
+    ];
+
+    let isDemoMode = false;
+    let currentUser = null;
+    let currentProfile = null;
+    let cards = [];
+    let authMode = "login";
+
+    let activeIdx = 0;
+    let lastPassIdx = 0;
+    let showFull = true;
+    let flippedIds = new Set();
+    let renamingId = null;
+    let detailCardId = null;
+    let detailEditing = false;
+    let landingFlipped = false;
+    let gyro = { x: 0, y: 0 };
+
+    let physics = [];
+    let slotCenters = [];
+    let animRunning = false;
+    let lastTime = 0;
+    let lastScrollTop = 0;
+    let scrollVelocity = 0;
+    let scrollDistAcc = 0;
+    let smoothScrollSpeed = 0;
+
+    const stackScroll = document.getElementById("stackScroll");
+    const stackTrack = document.getElementById("stackTrack");
+    const hasFinePointer = window.matchMedia("(pointer: fine)").matches;
+
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[m]));
+    const mask = (v, show) => {
+      if (show || !v || v === "—") return v || "—";
+      const c = v.trim();
+      return c.length <= 4 ? c : "•••• •••• " + c.slice(-4);
+    };
+
+    function showView(id) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function openAuthView(mode = "login") {
+      setAuthMode(mode);
+      clearAuthMsg();
+      showView("authView");
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isSignup = mode === "signup";
+      document.getElementById("tabLogin").classList.toggle("active", !isSignup);
+      document.getElementById("tabSignup").classList.toggle("active", isSignup);
+      document.getElementById("authNameField").style.display = isSignup ? "block" : "none";
+      document.getElementById("authName").required = isSignup;
+      document.getElementById("authTitle").textContent = isSignup ? "Create Your Vault" : "Welcome Back";
+      document.getElementById("authSub").textContent = isSignup
+        ? "Your cards & info are saved privately to your account."
+        : "Sign in to access your private card vault.";
+      document.getElementById("authSubmitBtn").textContent = isSignup ? "Create Account" : "Sign In";
+      document.getElementById("authPassword").autocomplete = isSignup ? "new-password" : "current-password";
+      document.getElementById("authFootLinks").style.display = isSignup ? "none" : "flex";
+      clearAuthMsg();
+    }
+
+    function showAuthMsg(text, type = "err") {
+      const el = document.getElementById("authMsg");
+      el.textContent = text;
+      el.className = `auth-msg ${type}`;
+    }
+
+    function clearAuthMsg() {
+      const el = document.getElementById("authMsg");
+      el.textContent = "";
+      el.className = "auth-msg";
+    }
+
+    function toggleAuthPw() {
+      const inp = document.getElementById("authPassword");
+      const isPw = inp.type === "password";
+      inp.type = isPw ? "text" : "password";
+      document.getElementById("pwEyeBtn").innerHTML = isPw ? ICONS.eyeOff : ICONS.eye;
+    }
+
+    function flipLandingCard() {
+      landingFlipped = !landingFlipped;
+      const flipper = document.getElementById("landingCardFlipper");
+      flipper.style.transform = `rotateY(${landingFlipped ? -180 : 0}deg)`;
+      SoundFX.playMetalFlip(landingFlipped);
+    }
+
+    function enterDemoMode() {
+      isDemoMode = true;
+      currentUser = null;
+      currentProfile = { full_name: "Demo Preview", email: "Temporary Local Testing" };
+      cards = DEMO_CARDS.map(c => ({ ...c }));
+      flippedIds.clear();
+      renamingId = null;
+      detailCardId = null;
+      activeIdx = 0;
+      showView("walletView");
+      renderCards();
+      toast("Live Demo Mode");
+    }
+
+    async function sendPasswordReset() {
+      clearAuthMsg();
+      if (!sb) return showAuthMsg("Supabase not loaded.", "err");
+      const email = document.getElementById("authEmail").value.trim();
+      if (!email) return showAuthMsg("Enter your email address first, then click Forgot Password.", "err");
+      const { error } = await sb.auth.resetPasswordForEmail(email);
+      if (error) return showAuthMsg(error.message, "err");
+      showAuthMsg("Password reset link sent to " + email, "ok");
+    }
+
+    async function submitAuth(e) {
+      e.preventDefault();
+      clearAuthMsg();
+      if (!sb) return showAuthMsg("Supabase SDK could not load. Check internet or try Live Demo.", "err");
+
+      const btn = document.getElementById("authSubmitBtn");
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      const fullName = document.getElementById("authName").value.trim();
+
+      btn.disabled = true;
+      btn.textContent = authMode === "signup" ? "Creating Account..." : "Signing In...";
+
+      try {
+        if (authMode === "signup") {
+          const { data, error } = await sb.auth.signUp({
+            email,
+            password,
+            options: { data: { full_name: fullName } }
+          });
+          if (error) throw error;
+
+          if (data.session) {
+            toast("Account created");
+            await enterWallet(data.session.user);
+          } else {
+            showAuthMsg("Account created! Confirm your email from your inbox, then sign in.", "ok");
+          }
+        } else {
+          const { data, error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          toast("Signed in");
+          await enterWallet(data.user);
+        }
+      } catch (err) {
+        showAuthMsg(err.message || "Authentication failed", "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = authMode === "signup" ? "Create Account" : "Sign In";
+      }
+    }
+
+    async function ensureUserProfile(user) {
+      const metaName = user.user_metadata?.full_name || user.email?.split("@")[0] || "Account";
+      try {
+        const { data: existing } = await sb
+          .from("profiles")
+          .select("*")
+          .eq("id", user.id)
+          .maybeSingle();
+
+        if (existing) return existing;
+
+        const { data: inserted } = await sb
+          .from("profiles")
+          .upsert({ id: user.id, full_name: metaName, email: user.email || "" })
+          .select()
+          .maybeSingle();
+
+        return inserted || { id: user.id, full_name: metaName, email: user.email || "" };
+      } catch {
+        return { id: user.id, full_name: metaName, email: user.email || "" };
+      }
+    }
+
+    async function loadUserCards() {
+      if (!currentUser || !sb) return;
+      const { data, error } = await sb
+        .from("wallet_cards")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending: true });
+
+      if (error) {
+        toast("Database error: " + (error.message || "Check SQL setup"));
+        cards = [];
+      } else {
+        cards = (data || []).map(row => ({
+          id: row.id,
+          key: row.bank_key || "custom",
+          nick: row.nick,
+          num: row.card_num,
+          iban: row.iban,
+          exp: row.exp,
+          cvv: row.cvv,
+          holder: row.holder
+        }));
+      }
+      renderCards();
+    }
+
+    async function enterWallet(user) {
+      isDemoMode = false;
+      currentUser = user;
+      flippedIds.clear();
+      renamingId = null;
+      detailCardId = null;
+      activeIdx = 0;
+      showView("walletView");
+      document.getElementById("cardCount").textContent = "Syncing your vault...";
+      currentProfile = await ensureUserProfile(user);
+      await loadUserCards();
+    }
+
+    async function signOutUser() {
+      closeAccountModal();
+      closeDetailsModal();
+      closeAddModal();
+      if (!isDemoMode && sb) await sb.auth.signOut();
+      isDemoMode = false;
+      currentUser = null;
+      currentProfile = null;
+      cards = [];
+      flippedIds.clear();
+      SoundFX.updateScrollAir(0);
+      showView("landingView");
+      toast("Signed out");
+    }
+
+    function syncSoundButton() {
+      const btn = document.getElementById("soundBtn");
+      btn.innerHTML = SoundFX.enabled ? ICONS.volOn : ICONS.volOff;
+      btn.style.opacity = SoundFX.enabled ? "1" : "0.6";
+    }
+
+    function toggleSound() {
+      SoundFX.enabled = !SoundFX.enabled;
+      safeStore.setItem("wallet_sound", JSON.stringify(SoundFX.enabled));
+      syncSoundButton();
+      if (SoundFX.enabled) {
+        SoundFX.playMetalFlip(false);
+      } else {
+        SoundFX.updateScrollAir(0);
+      }
+      toast(SoundFX.enabled ? "Card sounds on" : "Card sounds muted");
+    }
+
+    function lightGoldChipSVG(uid) {
+      const gid = `champChip_${uid}`;
+      return `
+        <svg class="emv-svg" viewBox="0 0 48 36" fill="none">
+          <defs>
+            <linearGradient id="${gid}" x1="0" y1="0" x2="48" y2="36" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FAF5E8"/>
+              <stop offset="42%" stop-color="#E2D3B5"/>
+              <stop offset="72%" stop-color="#F2E9D6"/>
+              <stop offset="100%" stop-color="#C8B48D"/>
+            </linearGradient>
+          </defs>
+          <rect x="0.8" y="0.8" width="46.4" height="34.4" rx="5.5" fill="url(#${gid})" stroke="rgba(255,250,238,0.82)" stroke-width="1"/>
+          <path d="M16 1v34M32 1v34M1 12h15M32 12h15M1 24h15M32 24h15" stroke="rgba(85,66,36,0.34)" stroke-width="1.05"/>
+          <rect x="16" y="9.5" width="16" height="17" rx="3" fill="none" stroke="rgba(85,66,36,0.34)" stroke-width="1.05"/>
+          <path d="M21 9.5v17M27 9.5v17" stroke="rgba(85,66,36,0.16)" stroke-width="0.9"/>
+        </svg>`;
+    }
+
+    function initStaticIcons() {
+      syncSoundButton();
+      document.getElementById("pwEyeBtn").innerHTML = ICONS.eye;
+      document.getElementById("accountBtn").innerHTML = ICONS.user;
+      document.getElementById("addHeaderBtn").innerHTML = `${ICONS.plus}<span>Add</span>`;
+      document.getElementById("closeAddBtn").innerHTML = ICONS.close;
+      document.getElementById("dockCopyNum").innerHTML = `${ICONS.copy}<span>Copy No.</span>`;
+      document.getElementById("dockCopyIban").innerHTML = `${ICONS.copy}<span>IBAN</span>`;
+      document.getElementById("dockFlip").innerHTML = `${ICONS.flip}<span>Flip</span>`;
+      document.getElementById("landingChipMount").innerHTML = `
+        <div class="chip-nfc-group">
+          ${lightGoldChipSVG("hero")}
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#14161a" stroke-opacity="0.48" stroke-width="2" stroke-linecap="round">
+            <path d="M8.5 14.5a5 5 0 0 0 0-5"/><path d="M12 17a9 9 0 0 0 0-10"/><path d="M15.5 19.5a13 13 0 0 0 0-15"/>
+          </svg>
+        </div>`;
+    }
+
+    function bankLogoHTML(b) {
+      const cls = b.bareLogo ? "logo-pill bare" : "logo-pill";
+      const txtCls = b.light ? "logo-fallback" : "logo-fallback light-txt";
+      if (!b.logoUrl) return `<span class="${cls}"><span class="${txtCls}">${esc(b.name)}</span></span>`;
+      const fb = b.fallbackUrl
+        ? `if(!this.dataset.tried){this.dataset.tried=1;this.src='${b.fallbackUrl}';}else{this.outerHTML='<span class=\\'${txtCls}\\'>${esc(b.name)}</span>';}`
+        : `this.outerHTML='<span class=\\'${txtCls}\\'>${esc(b.name)}</span>';`;
+      return `<span class="${cls}"><img class="bank-logo-img" src="${b.logoUrl}" alt="${esc(b.name)}" onerror="${fb}" /></span>`;
+    }
+
+    function titaniumOverlayHTML() {
+      return `
+        <div class="titanium-surface">
+          <div class="titanium-brushed"></div>
+          <div class="titanium-grain"></div>
+          <div class="anodized-bevel"></div>
+          <div class="titanium-sheen"></div>
+        </div>`;
+    }
+
+    function frontHTML(c, idx) {
+      const b = BANKS[c.key] || BANKS.custom;
+      const stroke = b.light ? "#14161a" : "#ffffff";
+      return `
+        ${titaniumOverlayHTML()}
+        <div class="card-layer card-top">
+          ${bankLogoHTML(b)}
+          <span class="card-nick-label">${esc(c.nick)}</span>
+        </div>
+        <div class="card-layer card-mid">
+          <div class="chip-nfc-group">
+            ${lightGoldChipSVG(idx)}
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-opacity="0.48" stroke-width="2" stroke-linecap="round">
+              <path d="M8.5 14.5a5 5 0 0 0 0-5"/><path d="M12 17a9 9 0 0 0 0-10"/><path d="M15.5 19.5a13 13 0 0 0 0-15"/>
+            </svg>
+          </div>
+        </div>
+        <div class="card-layer card-bottom">
+          <div class="card-details-block">
+            <div class="card-num">${esc(mask(c.num, showFull))}</div>
+            <div class="card-holder">${esc(c.holder)} &bull; ${esc(c.exp)}</div>
+          </div>
+          <div>${NETWORK_HTML[b.network] || NETWORK_HTML.visa_light}</div>
+        </div>
+      `;
+    }
+
+    function backHTML(c) {
+      const isRenaming = renamingId === c.id;
+      const footerName = isRenaming
+        ? `<form class="back-rename-form" onsubmit="commitBackRename(event, '${esc(c.id)}')">
+             <input class="back-rename-input" id="backRename_${esc(c.id)}" value="${esc(c.nick)}" maxlength="28" />
+             <button class="back-save-btn" type="submit">Save</button>
+           </form>`
+        : `<span class="back-card-title">${esc(c.nick)}</span>
+           <button class="ghost-icon-btn" title="Rename card" onclick="startBackRename('${esc(c.id)}')">${ICONS.pencil}</button>`;
+
+      return `
+        ${titaniumOverlayHTML()}
+        <div class="mag-stripe"></div>
+        <div class="back-content">
+          <div class="sig-row">
+            <div class="sig-strip">${esc(c.holder)}</div>
+            <div class="cvv-engraved tap-copy" title="Tap to copy CVV" onclick="copyText('${esc(c.cvv)}', 'CVV')">
+              CVV ${esc(showFull ? c.cvv : "•••")}
+            </div>
+          </div>
+          <div class="engraved-grid">
+            <div style="min-width:0; flex:1;">
+              <div class="tap-copy" onclick="copyText('${esc(c.num)}', 'Number')">
+                <div>
+                  <div class="etched-lbl">Account / Card No.</div>
+                  <div class="etched-val">${esc(mask(c.num, showFull))}</div>
+                </div>
+                ${ICONS.copy}
+              </div>
+              <div class="tap-copy" style="margin-top:6px;" onclick="copyText('${esc(c.iban)}', 'IBAN / Raast')">
+                <div style="min-width:0;">
+                  <div class="etched-sub">${esc(showFull ? c.iban : mask(c.iban, false))}</div>
+                </div>
+                ${ICONS.copy}
+              </div>
+            </div>
+            <div style="text-align:right; flex-shrink:0;">
+              <div class="etched-lbl">Expires</div>
+              <div class="etched-val">${esc(c.exp)}</div>
+            </div>
+          </div>
+        </div>
+        <div class="back-footer">
+          <div class="back-name-group">${footerName}</div>
+          <div style="display:flex; gap:6px;">
+            <button class="ghost-icon-btn del" title="Remove card" onclick="deleteCardById('${esc(c.id)}')">${ICONS.trash}</button>
+            <button class="ghost-icon-btn" title="Flip to front" onclick="flipCardById('${esc(c.id)}')">${ICONS.flip}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function spawnWaterRipples(faceEl, clientX, clientY) {
+      const overlay = faceEl.querySelector(".titanium-surface");
+      if (!overlay) return;
+      const r = faceEl.getBoundingClientRect();
+      const x = clientX - r.left;
+      const y = clientY - r.top;
+
+      [1, 2].forEach(n => {
+        const rip = document.createElement("span");
+        rip.className = `water-ripple-${n}`;
+        rip.style.left = x + "px";
+        rip.style.top = y + "px";
+        overlay.appendChild(rip);
+        rip.addEventListener("animationend", () => rip.remove());
+      });
+    }
+
+    function syncTrackPadding() {
+      const h = stackScroll.clientHeight;
+      const cardH = stackTrack.firstElementChild?.offsetHeight || 242;
+      const topBarH = document.querySelector(".top-bar")?.offsetHeight || 82;
+      const dockH = document.querySelector(".dock-wrap")?.offsetHeight || 76;
+      const basePad = Math.round(h / 2 - cardH / 2);
+      stackTrack.style.paddingTop = Math.max(topBarH + 22, basePad) + "px";
+      stackTrack.style.paddingBottom = Math.max(dockH + 22, basePad) + "px";
+    }
+
+    function cacheSlotGeometry() {
+      slotCenters = [...stackTrack.children].map(slot => slot.offsetTop + slot.offsetHeight * 0.5);
+    }
+
+    function applyFlipVisual(flipper, faceFront, faceBack, angle) {
+      flipper.style.transform = `rotateY(${angle}deg)`;
+      const normAngle = ((angle % 360) + 360) % 360;
+      const showingBack = normAngle > 90 && normAngle < 270;
+      faceFront.style.pointerEvents = showingBack ? "none" : "auto";
+      faceBack.style.pointerEvents = showingBack ? "auto" : "none";
+    }
+
+    function renderCards() {
+      const prevTop = stackScroll.scrollTop;
+      stackTrack.innerHTML = "";
+      const ownerLabel = isDemoMode
+        ? "Demo Mode (Local)"
+        : (currentProfile?.full_name ? `${currentProfile.full_name.split(" ")[0]}'s Vault` : "Vault");
+      document.getElementById("cardCount").textContent = `${cards.length} Card${cards.length === 1 ? "" : "s"} • ${ownerLabel}`;
+      document.getElementById("globalEyeBtn").innerHTML = showFull
+        ? `${ICONS.eyeOff}<span>Hide</span>`
+        : `${ICONS.eye}<span>Show</span>`;
+
+      document.getElementById("dockWrap").classList.toggle("hidden", cards.length === 0);
+
+      if (cards.length === 0) {
+        physics = [];
+        slotCenters = [];
+        const empty = document.createElement("div");
+        empty.className = "empty-vault";
+        empty.innerHTML = `
+          <h3>Your Vault Is Empty</h3>
+          <p>Add your bank cards or mobile wallets. They stay permanently saved to your private account.</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+            <button class="primary-solid-btn" style="padding:10px 18px; font-size:13px;" onclick="openAddModal()">+ Add Your First Card</button>
+            <button class="water-pill" onclick="seedSampleCards()">Load Sample Cards</button>
+          </div>
+        `;
+        stackTrack.appendChild(empty);
+        syncTrackPadding();
+        return;
+      }
+
+      physics = cards.map(() => ({
+        scale: 1, rotX: 0, tiltX: 0, tiltY: 0, popZ: 0, op: 1,
+        pressed: false, hoverTiltX: 0, hoverTiltY: 0,
+        stage: null, sheenFront: null, sheenBack: null
+      }));
+
+      cards.forEach((c, idx) => {
+        const b = BANKS[c.key] || BANKS.custom;
+        const isFlipped = flippedIds.has(c.id);
+
+        const slot = document.createElement("div");
+        slot.className = "card-slot";
+
+        const stage = document.createElement("div");
+        stage.className = "card-stage";
+
+        const flipper = document.createElement("div");
+        flipper.className = "card-flipper";
+
+        const front = document.createElement("div");
+        front.className = "card-face card-front" + (b.light ? " light-card" : "");
+        front.style.setProperty("--metal-bg", b.bg);
+        front.style.setProperty("--metal-edge", b.edge);
+        front.innerHTML = frontHTML(c, idx);
+
+        const back = document.createElement("div");
+        back.className = "card-face card-back" + (b.light ? " light-card" : "");
+        back.style.setProperty("--metal-bg", b.bg);
+        back.style.setProperty("--metal-edge", b.edge);
+        back.innerHTML = backHTML(c);
+
+        physics[idx].stage = stage;
+        physics[idx].sheenFront = front.querySelector(".titanium-sheen");
+        physics[idx].sheenBack = back.querySelector(".titanium-sheen");
+
+        applyFlipVisual(flipper, front, back, isFlipped ? -180 : 0);
+
+        let swipe = { active: false, startX: 0, startY: 0, axis: null, curAngle: isFlipped ? -180 : 0, baseAngle: isFlipped ? -180 : 0 };
+
+        flipper.addEventListener("pointerdown", e => {
+          SoundFX.unlock();
+          if (e.target.closest("button, input, form, .tap-copy")) return;
+          const base = flippedIds.has(c.id) ? -180 : 0;
+          swipe = { active: true, startX: e.clientX, startY: e.clientY, axis: null, curAngle: base, baseAngle: base };
+          physics[idx].pressed = true;
+          const activeFace = flippedIds.has(c.id) ? back : front;
+          spawnWaterRipples(activeFace, e.clientX, e.clientY);
+          kickLoop();
+        });
+
+        flipper.addEventListener("pointermove", e => {
+          if (!swipe.active) {
+            if (!hasFinePointer) return;
+            const r = slot.getBoundingClientRect();
+            const px = (e.clientX - r.left) / r.width;
+            const py = (e.clientY - r.top) / r.height;
+            physics[idx].hoverTiltY = (px - 0.5) * 11;
+            physics[idx].hoverTiltX = (0.5 - py) * 9;
+            kickLoop();
+            return;
+          }
+
+          const dx = e.clientX - swipe.startX;
+          const dy = e.clientY - swipe.startY;
+
+          if (!swipe.axis) {
+            if (Math.abs(dx) > 9 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+              swipe.axis = "x";
+              flipper.classList.add("dragging");
+              stackScroll.style.overflowY = "hidden";
+            } else if (Math.abs(dy) > 9) {
+              swipe.axis = "y";
+              physics[idx].pressed = false;
+              kickLoop();
+              return;
+            }
+          }
+
+          if (swipe.axis === "x") {
+            const w = slot.offsetWidth || 380;
+            const deltaDeg = (dx / w) * 190;
+            swipe.curAngle = Math.max(swipe.baseAngle - 200, Math.min(swipe.baseAngle + 200, swipe.baseAngle + deltaDeg));
+            applyFlipVisual(flipper, front, back, swipe.curAngle);
+          }
+        });
+
+        const endSwipe = (e, cancelled = false) => {
+          physics[idx].pressed = false;
+          physics[idx].hoverTiltX = 0;
+          physics[idx].hoverTiltY = 0;
+          kickLoop();
+
+          if (!swipe.active) return;
+          const wasX = swipe.axis === "x";
+          const wasY = swipe.axis === "y";
+          const dx = e ? e.clientX - swipe.startX : 0;
+          const dy = e ? e.clientY - swipe.startY : 0;
+          swipe.active = false;
+          stackScroll.style.overflowY = "auto";
+          flipper.classList.remove("dragging");
+
+          if (cancelled) {
+            if (wasX) applyFlipVisual(flipper, front, back, flippedIds.has(c.id) ? -180 : 0);
+            return;
+          }
+
+          if (wasX) {
+            if (!flippedIds.has(c.id) && dx < -42) {
+              flippedIds.add(c.id);
+              applyFlipVisual(flipper, front, back, -180);
+              SoundFX.playMetalFlip(true);
+            } else if (flippedIds.has(c.id) && Math.abs(dx) > 42) {
+              flippedIds.delete(c.id);
+              applyFlipVisual(flipper, front, back, 0);
+              SoundFX.playMetalFlip(false);
+            } else {
+              applyFlipVisual(flipper, front, back, flippedIds.has(c.id) ? -180 : 0);
+            }
+          } else if (!wasY && Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+            if (idx !== activeIdx) {
+              slot.scrollIntoView({ behavior: "smooth", block: "center" });
+            } else {
+              openDetailsModal(c.id);
+            }
+          }
+        };
+
+        flipper.addEventListener("pointerup", e => endSwipe(e, false));
+        flipper.addEventListener("pointercancel", e => endSwipe(e, true));
+        flipper.addEventListener("pointerleave", () => {
+          if (!swipe.active && hasFinePointer) {
+            physics[idx].hoverTiltX = 0;
+            physics[idx].hoverTiltY = 0;
+            kickLoop();
+          }
+        });
+
+        flipper.appendChild(front);
+        flipper.appendChild(back);
+        stage.appendChild(flipper);
+        slot.appendChild(stage);
+        stackTrack.appendChild(slot);
+      });
+
+      syncTrackPadding();
+      stackScroll.scrollTop = prevTop;
+      cacheSlotGeometry();
+      kickLoop();
+
+      if (renamingId) {
+        const inp = document.getElementById(`backRename_${renamingId}`);
+        if (inp) { inp.focus(); inp.select(); }
+      }
+      if (detailCardId) renderDetailsModal();
+    }
+
+    function kickLoop() {
+      if (!animRunning && physics.length > 0) {
+        animRunning = true;
+        lastTime = performance.now();
+        requestAnimationFrame(stepPhysics);
+      }
+    }
+
+    function stepPhysics(now) {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+
+      const lerpK = 1 - Math.exp(-18 * dt);
+      scrollVelocity *= Math.exp(-12 * dt);
+
+      const pxPerSec = scrollDistAcc / dt;
+      scrollDistAcc = 0;
+      const targetAirSpeed = Math.min(1, pxPerSec / 2100);
+      const airLerp = 1 - Math.exp((targetAirSpeed > smoothScrollSpeed ? -22 : -11) * dt);
+      smoothScrollSpeed += (targetAirSpeed - smoothScrollSpeed) * airLerp;
+      SoundFX.updateScrollAir(smoothScrollSpeed);
+
+      const viewCenter = stackScroll.scrollTop + stackScroll.clientHeight * 0.5;
+      let closest = 0;
+      let minDist = Infinity;
+
+      for (let i = 0; i < slotCenters.length; i++) {
+        const d = Math.abs(slotCenters[i] - viewCenter);
+        if (d < minDist) { minDist = d; closest = i; }
+      }
+      activeIdx = closest;
+
+      if (activeIdx !== lastPassIdx) {
+        lastPassIdx = activeIdx;
+        if (smoothScrollSpeed > 0.03) SoundFX.playScrollCardPass(smoothScrollSpeed);
+      }
+
+      let settled = Math.abs(scrollVelocity) < 0.04 && smoothScrollSpeed < 0.004;
+
+      for (let idx = 0; idx < physics.length; idx++) {
+        const p = physics[idx];
+        if (!p || !p.stage) continue;
+
+        const dist = (slotCenters[idx] ?? viewCenter) - viewCenter;
+        const norm = Math.max(-1.4, Math.min(1.4, dist / 260));
+        const absNorm = Math.abs(norm);
+
+        const tScale = (1.0 - Math.min(0.18, absNorm * 0.18)) * (p.pressed ? 0.96 : 1);
+        const tRotX = norm * 6.5 + scrollVelocity;
+        const tPopZ = (1 - Math.min(1, absNorm)) * 24 - (p.pressed ? 14 : 0);
+        const tTiltX = p.hoverTiltX || gyro.x || 0;
+        const tTiltY = p.hoverTiltY || gyro.y || 0;
+        const tOp = 1 - Math.min(0.46, absNorm * 0.44);
+
+        p.scale += (tScale - p.scale) * lerpK;
+        p.rotX += (tRotX - p.rotX) * lerpK;
+        p.popZ += (tPopZ - p.popZ) * lerpK;
+        p.tiltX += (tTiltX - p.tiltX) * lerpK;
+        p.tiltY += (tTiltY - p.tiltY) * lerpK;
+        p.op += (tOp - p.op) * lerpK;
+
+        if (
+          Math.abs(tScale - p.scale) > 0.0006 ||
+          Math.abs(tRotX - p.rotX) > 0.03 ||
+          Math.abs(tTiltX - p.tiltX) > 0.03 ||
+          Math.abs(tTiltY - p.tiltY) > 0.03 ||
+          Math.abs(tOp - p.op) > 0.002
+        ) {
+          settled = false;
+        }
+
+        const sheenX = ((norm * 22) + (p.tiltY * 1.4)).toFixed(2);
+        const sheenY = (p.tiltX * -1.1).toFixed(2);
+        const sheenTransform = `translate3d(${sheenX}%, ${sheenY}%, 0)`;
+
+        if (p.sheenFront) p.sheenFront.style.transform = sheenTransform;
+        if (p.sheenBack) p.sheenBack.style.transform = sheenTransform;
+
+        p.stage.style.transform = `translate3d(0,0,${p.popZ.toFixed(1)}px) scale(${p.scale.toFixed(4)}) rotateX(${(p.rotX + p.tiltX).toFixed(2)}deg) rotateY(${p.tiltY.toFixed(2)}deg)`;
+        p.stage.style.opacity = p.op.toFixed(3);
+      }
+
+      if (!settled) {
+        requestAnimationFrame(stepPhysics);
+      } else {
+        smoothScrollSpeed = 0;
+        SoundFX.updateScrollAir(0);
+        animRunning = false;
+      }
+    }
+
+    stackScroll.addEventListener("scroll", () => {
+      const top = stackScroll.scrollTop;
+      const delta = top - lastScrollTop;
+      lastScrollTop = top;
+      scrollDistAcc += Math.abs(delta);
+      scrollVelocity = Math.max(-4.5, Math.min(4.5, delta * 0.14));
+      kickLoop();
+    }, { passive: true });
+
+    window.addEventListener("deviceorientation", (e) => {
+      if (e.gamma === null || e.beta === null) return;
+      gyro.y = Math.max(-9, Math.min(9, e.gamma * 0.35));
+      gyro.x = Math.max(-7, Math.min(7, (e.beta - 45) * 0.25));
+      kickLoop();
+    });
+
+    async function seedSampleCards() {
+      if (isDemoMode) {
+        cards = DEMO_CARDS.map(c => ({ ...c, id: "demo_" + Date.now() + "_" + Math.random() }));
+        renderCards();
+        SoundFX.playMetalFlip(false);
+        return toast("Sample cards loaded");
+      }
+      if (!currentUser || !sb) return;
+      const holder = (currentProfile?.full_name || "CARD HOLDER").toUpperCase();
+      const samples = [
+        { user_id: currentUser.id, bank_key: "meezan",    nick: "Meezan Salary",   card_num: "4213 8840 1920 4412", iban: "PK36MEZN0002810104558291", exp: "08/29", cvv: "418", holder },
+        { user_id: currentUser.id, bank_key: "jazzcash",  nick: "Daily JazzCash",  card_num: "0301 5548921",        iban: "Raast: 03015548921",        exp: "ACTIVE", cvv: "—",  holder },
+        { user_id: currentUser.id, bank_key: "easypaisa", nick: "Easypaisa Bills", card_num: "0345 9912044",        iban: "Raast: 03459912044",        exp: "ACTIVE", cvv: "—",  holder },
+        { user_id: currentUser.id, bank_key: "sadapay",   nick: "Online Shopping", card_num: "5390 1122 8741 9031", iban: "PK42SADA0000003344556677", exp: "11/28", cvv: "904", holder }
+      ];
+      const { data, error } = await sb.from("wallet_cards").insert(samples).select();
+      if (error) return toast("Could not save: " + error.message);
+      cards = data.map(r => ({
+        id: r.id, key: r.bank_key, nick: r.nick, num: r.card_num,
+        iban: r.iban, exp: r.exp, cvv: r.cvv, holder: r.holder
+      }));
+      renderCards();
+      SoundFX.playMetalFlip(false);
+      toast("Sample cards saved");
+    }
+
+    async function saveNewCard(e) {
+      e.preventDefault();
+      const k = document.getElementById("fKey").value;
+      const b = BANKS[k];
+      const nick = document.getElementById("fNick").value.trim() || b.name;
+      const num = document.getElementById("fNum").value.trim() || "0300 0000000";
+      const iban = document.getElementById("fIban").value.trim() || "Not added";
+      const exp = document.getElementById("fExp").value.trim() || "ACTIVE";
+      const cvv = document.getElementById("fCvv").value.trim() || "—";
+      const holder = document.getElementById("fHolder").value.trim().toUpperCase() || (currentProfile?.full_name || "CARD HOLDER").toUpperCase();
+
+      if (isDemoMode) {
+        SoundFX.playMetalFlip(false);
+        cards.push({ id: "demo_" + Date.now(), key: k, nick, num, iban, exp, cvv, holder });
+        closeAddModal();
+        renderCards();
+        setTimeout(() => stackTrack.lastElementChild?.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+        return toast("Card added (Demo)");
+      }
+
+      if (!currentUser || !sb) return;
+      const btn = document.getElementById("addSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      const { data, error } = await sb.from("wallet_cards").insert({
+        user_id: currentUser.id, bank_key: k, nick, card_num: num, iban, exp, cvv, holder
+      }).select().single();
+
+      btn.disabled = false;
+      btn.textContent = "Save Card";
+
+      if (error) return toast("Error: " + error.message);
+
+      SoundFX.playMetalFlip(false);
+      cards.push({
+        id: data.id, key: data.bank_key, nick: data.nick, num: data.card_num,
+        iban: data.iban, exp: data.exp, cvv: data.cvv, holder: data.holder
+      });
+      closeAddModal();
+      renderCards();
+      setTimeout(() => stackTrack.lastElementChild?.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+      toast("Card saved to your vault");
+    }
+
+    async function saveDetailEdit(e) {
+      e.preventDefault();
+      const idx = cards.findIndex(x => x.id === detailCardId);
+      if (idx === -1) return;
+
+      const updated = {
+        nick: document.getElementById("edNick").value.trim() || cards[idx].nick,
+        card_num: document.getElementById("edNum").value.trim() || cards[idx].num,
+        iban: document.getElementById("edIban").value.trim() || cards[idx].iban,
+        exp: document.getElementById("edExp").value.trim() || cards[idx].exp,
+        cvv: document.getElementById("edCvv").value.trim() || "—",
+        holder: document.getElementById("edHolder").value.trim().toUpperCase() || cards[idx].holder
+      };
+
+      if (!isDemoMode) {
+        if (!currentUser || !sb) return;
+        const { error } = await sb
+          .from("wallet_cards")
+          .update(updated)
+          .eq("id", detailCardId)
+          .eq("user_id", currentUser.id);
+        if (error) return toast("Update failed");
+      }
+
+      cards[idx] = {
+        ...cards[idx],
+        nick: updated.nick,
+        num: updated.card_num,
+        iban: updated.iban,
+        exp: updated.exp,
+        cvv: updated.cvv,
+        holder: updated.holder
+      };
+      detailEditing = false;
+      renderCards();
+      toast("Card updated");
+    }
+
+    async function commitBackRename(e, id) {
+      e.preventDefault();
+      const val = document.getElementById(`backRename_${id}`)?.value.trim();
+      renamingId = null;
+      if (val) {
+        if (isDemoMode) {
+          cards = cards.map(c => c.id === id ? { ...c, nick: val } : c);
+          toast("Card renamed");
+        } else if (currentUser && sb) {
+          const { error } = await sb
+            .from("wallet_cards")
+            .update({ nick: val })
+            .eq("id", id)
+            .eq("user_id", currentUser.id);
+          if (!error) {
+            cards = cards.map(c => c.id === id ? { ...c, nick: val } : c);
+            toast("Card renamed");
+          } else {
+            toast("Rename failed");
+          }
+        }
+      }
+      renderCards();
+    }
+
+    async function deleteCardById(id) {
+      const target = cards.find(c => c.id === id);
+      if (!isDemoMode) {
+        if (!currentUser || !sb) return;
+        const { error } = await sb
+          .from("wallet_cards")
+          .delete()
+          .eq("id", id)
+          .eq("user_id", currentUser.id);
+        if (error) return toast("Could not remove card");
+      }
+
+      cards = cards.filter(c => c.id !== id);
+      flippedIds.delete(id);
+      if (detailCardId === id) closeDetailsModal();
+      activeIdx = Math.max(0, Math.min(activeIdx, Math.max(0, cards.length - 1)));
+      renderCards();
+      toast(`Removed ${target?.nick || "card"}`);
+    }
+
+    function openDetailsModal(id) {
+      detailCardId = id;
+      detailEditing = false;
+      renderDetailsModal();
+      document.getElementById("detailsModal").classList.add("open");
+    }
+
+    function closeDetailsModal(e) {
+      if (!e || e.target === document.getElementById("detailsModal")) {
+        document.getElementById("detailsModal").classList.remove("open");
+        detailCardId = null;
+        detailEditing = false;
+      }
+    }
+
+    function toggleDetailEdit() {
+      detailEditing = !detailEditing;
+      renderDetailsModal();
+    }
+
+    function renderDetailsModal() {
+      const sheet = document.getElementById("detailsSheet");
+      const c = cards.find(x => x.id === detailCardId);
+      if (!c) return closeDetailsModal();
+      const b = BANKS[c.key] || BANKS.custom;
+
+      const header = `
+        <div class="sheet-handle"></div>
+        <div class="sheet-top">
+          <div class="detail-bank-head">
+            ${bankLogoHTML(b)}
+            <div class="detail-bank-meta">
+              <h2>${esc(c.nick)}</h2>
+              <span>${esc(b.name)}</span>
+            </div>
+          </div>
+          <div style="display:flex; gap:7px; flex-shrink:0;">
+            <button type="button" class="water-pill icon-only" title="Show/Hide" onclick="toggleGlobalDetails()">
+              ${showFull ? ICONS.eyeOff : ICONS.eye}
+            </button>
+            <button type="button" class="water-pill icon-only" title="Close" onclick="closeDetailsModal()">
+              ${ICONS.close}
+            </button>
+          </div>
+        </div>
+      `;
+
+      if (detailEditing) {
+        sheet.innerHTML = `
+          ${header}
+          <form onsubmit="saveDetailEdit(event)">
+            <div class="field">
+              <label>Card Name (Nickname)</label>
+              <input id="edNick" type="text" value="${esc(c.nick)}" />
+            </div>
+            <div class="field">
+              <label>Card Number / Mobile Account</label>
+              <input id="edNum" type="text" value="${esc(c.num)}" />
+            </div>
+            <div class="field">
+              <label>IBAN / Raast ID</label>
+              <input id="edIban" type="text" value="${esc(c.iban)}" />
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Expiry / Status</label>
+                <input id="edExp" type="text" value="${esc(c.exp)}" />
+              </div>
+              <div class="field">
+                <label>CVV / PIN</label>
+                <input id="edCvv" type="text" value="${esc(c.cvv)}" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Card Holder</label>
+              <input id="edHolder" type="text" value="${esc(c.holder)}" />
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="water-pill" style="flex:1;" onclick="toggleDetailEdit()">Cancel</button>
+              <button type="submit" class="save-primary" style="flex:2; margin-top:0;">Save Changes</button>
+            </div>
+          </form>
+        `;
+        return;
+      }
+
+      sheet.innerHTML = `
+        ${header}
+        <div class="detail-list">
+          <div class="detail-row" onclick="copyText('${esc(c.num)}', 'Number')">
+            <div class="detail-row-text">
+              <div class="detail-lbl">Card / Account Number</div>
+              <div class="detail-val">${esc(mask(c.num, showFull))}</div>
+            </div>
+            ${ICONS.copy}
+          </div>
+
+          <div class="detail-row" onclick="copyText('${esc(c.iban)}', 'IBAN / Raast')">
+            <div class="detail-row-text">
+              <div class="detail-lbl">IBAN / Raast ID</div>
+              <div class="detail-val">${esc(showFull ? c.iban : mask(c.iban, false))}</div>
+            </div>
+            ${ICONS.copy}
+          </div>
+
+          <div class="detail-grid-2">
+            <div class="detail-row" onclick="copyText('${esc(c.exp)}', 'Expiry')">
+              <div class="detail-row-text">
+                <div class="detail-lbl">Expiry / Status</div>
+                <div class="detail-val">${esc(c.exp)}</div>
+              </div>
+              ${ICONS.copy}
+            </div>
+            <div class="detail-row" onclick="copyText('${esc(c.cvv)}', 'CVV')">
+              <div class="detail-row-text">
+                <div class="detail-lbl">CVV / PIN</div>
+                <div class="detail-val">${esc(showFull ? c.cvv : "•••")}</div>
+              </div>
+              ${ICONS.copy}
+            </div>
+          </div>
+
+          <div class="detail-row" onclick="copyText('${esc(c.holder)}', 'Card Holder')">
+            <div class="detail-row-text">
+              <div class="detail-lbl">Card Holder</div>
+              <div class="detail-val">${esc(c.holder)}</div>
+            </div>
+            ${ICONS.copy}
+          </div>
+        </div>
+
+        <div class="detail-actions">
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="water-pill" onclick="flipCardById('${esc(c.id)}'); closeDetailsModal();">
+              ${ICONS.flip}<span>Flip</span>
+            </button>
+            <button type="button" class="water-pill" onclick="toggleDetailEdit()">
+              ${ICONS.pencil}<span>Edit</span>
+            </button>
+          </div>
+          <button type="button" class="water-pill danger-pill" onclick="deleteCardById('${esc(c.id)}'); closeDetailsModal();">
+            ${ICONS.trash}<span>Remove</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function openAccountModal() {
+      const sheet = document.getElementById("accountSheet");
+
+      if (isDemoMode) {
+        sheet.innerHTML = `
+          <div class="sheet-handle"></div>
+          <div class="sheet-top">
+            <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+              <div class="account-avatar">D</div>
+              <div class="detail-bank-meta">
+                <h2>Live Demo Preview</h2>
+                <span>Changes here are temporary</span>
+              </div>
+            </div>
+            <button type="button" class="water-pill icon-only" onclick="closeAccountModal()">${ICONS.close}</button>
+          </div>
+          <div class="detail-list" style="margin-bottom:16px;">
+            <div class="detail-row" style="cursor:default;">
+              <div class="detail-row-text">
+                <div class="detail-lbl">Cloud Storage</div>
+                <div class="detail-val" style="font-size:13.5px;">Create a free account to save cards permanently per user in Supabase.</div>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="primary-solid-btn" style="flex:1;" onclick="closeAccountModal(); openAuthView('signup');">Create Account</button>
+            <button type="button" class="water-pill" onclick="signOutUser()">Exit Demo</button>
+          </div>
+        `;
+        document.getElementById("accountModal").classList.add("open");
+        return;
+      }
+
+      const name = currentProfile?.full_name || currentUser?.email?.split("@")[0] || "User";
+      const email = currentProfile?.email || currentUser?.email || "";
+      const initial = name.trim().charAt(0).toUpperCase() || "U";
+
+      sheet.innerHTML = `
+        <div class="sheet-handle"></div>
+        <div class="sheet-top">
+          <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+            <div class="account-avatar">${esc(initial)}</div>
+            <div class="detail-bank-meta">
+              <h2>${esc(name)}</h2>
+              <span>${esc(email)}</span>
+            </div>
+          </div>
+          <button type="button" class="water-pill icon-only" onclick="closeAccountModal()">${ICONS.close}</button>
+        </div>
+
+        <form onsubmit="saveProfileName(event)" style="margin-bottom:14px;">
+          <div class="field">
+            <label>Display Name</label>
+            <div style="display:flex; gap:8px;">
+              <input id="profNameInput" type="text" value="${esc(name)}" placeholder="Your name" />
+              <button type="submit" class="water-pill" style="flex-shrink:0;">Update</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="detail-list" style="margin-bottom:16px;">
+          <div class="detail-row" style="cursor:default;">
+            <div class="detail-row-text">
+              <div class="detail-lbl">Private Vault Status</div>
+              <div class="detail-val" style="font-size:13.5px;">${cards.length} Permanent Card${cards.length === 1 ? "" : "s"} &bull; Isolated Account</div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="water-pill danger-pill" style="width:100%; padding:12px;" onclick="signOutUser()">
+          Sign Out of Vault
+        </button>
+      `;
+      document.getElementById("accountModal").classList.add("open");
+    }
+
+    function closeAccountModal(e) {
+      if (!e || e.target === document.getElementById("accountModal")) {
+        document.getElementById("accountModal").classList.remove("open");
+      }
+    }
+
+    async function saveProfileName(e) {
+      e.preventDefault();
+      if (!currentUser || !sb) return;
+      const newName = document.getElementById("profNameInput").value.trim();
+      if (!newName) return;
+
+      const { error } = await sb
+        .from("profiles")
+        .upsert({ id: currentUser.id, full_name: newName, email: currentUser.email || "" });
+
+      if (!error) {
+        await sb.auth.updateUser({ data: { full_name: newName } });
+        currentProfile = { ...(currentProfile || {}), full_name: newName };
+        renderCards();
+        openAccountModal();
+        toast("Profile updated");
+      } else {
+        toast("Update failed");
+      }
+    }
+
+    function flipCardById(id) {
+      const toBack = !flippedIds.has(id);
+      if (toBack) flippedIds.add(id);
+      else flippedIds.delete(id);
+      renamingId = null;
+      const idx = cards.findIndex(c => c.id === id);
+      const slot = stackTrack.children[idx];
+      if (!slot) return;
+      const flipper = slot.querySelector(".card-flipper");
+      applyFlipVisual(flipper, flipper.querySelector(".card-front"), flipper.querySelector(".card-back"), toBack ? -180 : 0);
+      SoundFX.playMetalFlip(toBack);
+    }
+
+    function flipActiveCard() {
+      const c = cards[activeIdx] || cards[0];
+      if (c) flipCardById(c.id);
+    }
+
+    function copyActiveField(field, label) {
+      const c = cards[activeIdx] || cards[0];
+      if (c) copyText(c[field], label);
+    }
+
+    function startBackRename(id) {
+      renamingId = id;
+      renderCards();
+    }
+
+    function toggleGlobalDetails() {
+      showFull = !showFull;
+      renderCards();
+      toast(showFull ? "Showing full details" : "Numbers masked");
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.cssText = "position:fixed;opacity:0;pointer-events:none;";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch {}
+      ta.remove();
+    }
+
+    function copyText(val, label) {
+      if (!val || val === "—") return toast(`No ${label} saved`);
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(val).catch(() => fallbackCopy(val));
+      } else {
+        fallbackCopy(val);
+      }
+      toast(`Copied ${label}`);
+    }
+
+    function openAddModal() {
+      syncFormPreset();
+      if (!document.getElementById("fHolder").value && currentProfile?.full_name) {
+        document.getElementById("fHolder").value = currentProfile.full_name.toUpperCase();
+      }
+      document.getElementById("addModal").classList.add("open");
+    }
+    function closeAddModal(e) {
+      if (!e || e.target === document.getElementById("addModal")) {
+        document.getElementById("addModal").classList.remove("open");
+      }
+    }
+    function syncFormPreset() {
+      const k = document.getElementById("fKey").value;
+      document.getElementById("fNick").value = "My " + BANKS[k].name;
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.innerHTML = `${ICONS.check}<span>${esc(msg)}</span>`;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    window.addEventListener("resize", () => {
+      syncTrackPadding();
+      cacheSlotGeometry();
+      kickLoop();
+    });
+
+    async function bootApp() {
+      try {
+        initWaterButtons();
+        initStaticIcons();
+      } catch (e) {
+        console.warn(e);
+      }
+
+      if (!sb) {
+        showView("landingView");
+        return;
+      }
+
+      let settled = false;
+      const fallbackTimer = setTimeout(() => {
+        if (!settled) {
+          settled = true;
+          showView("landingView");
+        }
+      }, 2200);
+
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        clearTimeout(fallbackTimer);
+        if (!settled) {
+          settled = true;
+          if (session?.user) {
+            await enterWallet(session.user);
+          } else {
+            showView("landingView");
+          }
+        }
+      } catch {
+        clearTimeout(fallbackTimer);
+        if (!settled) {
+          settled = true;
+          showView("landingView");
+        }
+      }
+
+      sb.auth.onAuthStateChange(async (event, session) => {
+        if (event === "SIGNED_OUT" && !isDemoMode) {
+          currentUser = null;
+          currentProfile = null;
+          cards = [];
+          flippedIds.clear();
+          SoundFX.updateScrollAir(0);
+          showView("landingView");
+        } else if (event === "SIGNED_IN" && session?.user && currentUser?.id !== session.user.id) {
+          await enterWallet(session.user);
+        }
+      });
+    }
+
+    bootApp();
+  </script>
+</body>
+</html>

@@ -6,7 +6,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#000000" />
   <title>Blinga Wallets</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111216'/%3E%3Crect x='22' y='13' width='32' height='22' rx='4' transform='rotate(4 38 24)' fill='%23232429' stroke='rgba(255,255,255,0.28)' stroke-width='1.5'/%3E%3Crect x='10' y='27' width='34' height='23' rx='4' transform='rotate(-3 27 38)' fill='%23eef3f2' stroke='rgba(0,0,0,0.15)' stroke-width='1'/%3E%3Crect x='14' y='34' width='6' height='4.5' rx='1' fill='%23d8c49a'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/png" href="/assets/aistudio/IMG_0684_332bde63.png" />
+  <link rel="apple-touch-icon" href="/assets/aistudio/IMG_0684_332bde63.png" />
   <meta name="description" content="Private titanium card and mobile wallet vault with 3D flip physics, one-tap copy, and cloud sync." />
   <meta property="og:title" content="Blinga Wallets" />
   <meta property="og:description" content="Private titanium card and mobile wallet vault with 3D flip physics, one-tap copy, and cloud sync." />
@@ -470,8 +471,8 @@
       color: var(--text);
     }
     .nav-logo-badge {
-      width: 48px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       background: transparent;
       display: inline-flex;
       align-items: center;
@@ -485,6 +486,18 @@
       height: 100%;
       display: block;
       overflow: visible;
+    }
+    .brand-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      transform: scale(1.56);
+      transform-origin: center;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.28));
     }
 
     .landing-hero {
@@ -730,7 +743,7 @@
     }
 
     .auth-emblem {
-      width: 136px;
+      width: 92px;
       height: 92px;
       margin: 0 auto 14px;
       background: transparent;
@@ -738,6 +751,9 @@
       align-items: center;
       justify-content: center;
       transition: transform 0.32s var(--ease-apple);
+    }
+    .auth-emblem .brand-logo-img {
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.36));
     }
     .auth-emblem:hover { transform: scale(1.05) rotate(-1.5deg); }
 
@@ -1114,6 +1130,76 @@
     }
     .lock-pass-form .save-primary {
       margin-top: 6px;
+    }
+    .lock-step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 auto 10px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(10, 132, 255, 0.16);
+      color: #5ac8fa;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+    .lock-step-pill.warn {
+      background: rgba(255, 69, 58, 0.16);
+      color: #ff6961;
+    }
+    [data-theme="light"] .lock-step-pill {
+      background: rgba(10, 132, 255, 0.12);
+      color: #0066cc;
+    }
+    [data-theme="light"] .lock-step-pill.warn {
+      background: rgba(255, 59, 48, 0.12);
+      color: #d70015;
+    }
+    .lock-sub.err-txt {
+      color: #ff6961;
+      font-weight: 500;
+    }
+    [data-theme="light"] .lock-sub.err-txt {
+      color: #d70015;
+    }
+    .field-hint {
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+    .sec-notice-head {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .sec-notice-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(10, 132, 255, 0.16);
+      color: #4ea5ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+    [data-theme="light"] .sec-notice-icon {
+      background: rgba(10, 132, 255, 0.12);
+      color: #007aff;
+    }
+    .sec-notice-head h2 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .sec-notice-head p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
     }
 
     /* APPLE APPEARANCE SETTINGS SHEET */
@@ -1862,8 +1948,8 @@
       min-width: 0;
     }
     .brand-logo-mark {
-      width: 34px;
-      height: 22px;
+      width: 30px;
+      height: 30px;
       background: transparent;
       display: flex;
       align-items: center;
@@ -1900,7 +1986,7 @@
     @media (max-width: 460px) {
       .top-pill-bar { gap: 7px; padding: 3px 4px 3px 9px; }
       .brand { gap: 6px; }
-      .brand-logo-mark { width: 30px; height: 20px; }
+      .brand-logo-mark { width: 28px; height: 28px; }
       .brand h1 { font-size: 13.5px; letter-spacing: -0.35px; }
       .brand p { font-size: 9.5px; max-width: 112px; }
       .header-actions { gap: 3px; }
@@ -2908,6 +2994,16 @@
     <div class="sheet" onclick="event.stopPropagation()" id="lockSetupSheet"></div>
   </div>
 
+  <!-- One-Time Security Update Notice Modal -->
+  <div class="modal-backdrop" id="securityNoticeModal" onclick="closeSecurityNoticeModal(event)">
+    <div class="sheet" onclick="event.stopPropagation()" id="securityNoticeSheet"></div>
+  </div>
+
+  <!-- Recovery Phone Setup Modal -->
+  <div class="modal-backdrop" id="phoneModal" onclick="closePhoneModal(event)">
+    <div class="sheet" onclick="event.stopPropagation()" id="phoneSheet"></div>
+  </div>
+
   <!-- Card Details Panel Modal -->
   <div class="modal-backdrop" id="detailsModal" onclick="closeDetailsModal(event)">
     <div class="sheet" onclick="event.stopPropagation()" id="detailsSheet"></div>
@@ -3367,7 +3463,7 @@
     const cryptoKeyCache = new Map();
 
     let appTheme = safeStore.getItem("wallet_theme") || "dark";
-    let appBgStyle = safeStore.getItem("wallet_bg_style") || "solid";
+    let appBgStyle = safeStore.getItem("wallet_bg_style") || "carbon";
     let cardOrientation = safeStore.getItem("wallet_orientation") || "vertical";
 
     let activeIdx = 0;
@@ -3488,12 +3584,12 @@
           title: "Privacy & Security",
           blocks: [
             {
-              title: "Private @handle Accounts",
-              body: "Claim your own @handle without emails, phone numbers, or confirmation codes. Your handle works across any device once unlocked with your secret lock."
+              title: "Private @handle & Recovery Phone",
+              body: "Claim your own @handle with a recovery phone number (no SMS codes needed). If your vault locks after 4 wrong attempts, your number verifies your identity."
             },
             {
-              title: "Mandatory PIN, 4×4 Pattern or Text Pass",
-              body: "Every @handle vault is protected by a 4-digit passcode, 16-dot 4×4 pattern, or text password before any cards are displayed or decrypted."
+              title: "3-Layer Dual Lock Protection",
+              body: "Protect your vault with a mandatory PIN, 4×4 pattern, or text password — and optionally add a second password layer in Account & Security."
             },
             {
               title: "Zero-Access Encryption",
@@ -3506,11 +3602,11 @@
           blocks: [
             {
               title: "1. Claim Your @handle",
-              body: "Tap Get Started to pick a unique @handle (like @ali_khan), enter your full name and date of birth, then choose your vault lock."
+              body: "Tap Get Started to pick a unique @handle (like @ali_khan), enter your full name, date of birth, and phone number, then choose your vault lock."
             },
             {
-              title: "2. Sign In Anywhere",
-              body: "On any phone, tablet, or computer, tap Sign In, type your @handle, and enter your 4-digit PIN, 4×4 pattern, or text password."
+              title: "2. Enable Dual Passwords",
+              body: "Open Account & Security inside your wallet to add a second password layer (for example, 4×4 Pattern followed by a Text Password)."
             },
             {
               title: "3. Add, Flip & Copy Cards",
@@ -3544,6 +3640,120 @@
       if (!e || e.target === document.getElementById("infoModal")) {
         document.getElementById("infoModal").classList.remove("open");
       }
+    }
+
+    /* PHONE NUMBER & COUNTRY CODE HELPERS */
+    const COUNTRY_CODES = [
+      { code: "+92", label: "PK +92" },
+      { code: "+1", label: "US/CA +1" },
+      { code: "+44", label: "UK +44" },
+      { code: "+971", label: "UAE +971" },
+      { code: "+966", label: "SA +966" },
+      { code: "+91", label: "IN +91" },
+      { code: "+61", label: "AU +61" },
+      { code: "+49", label: "DE +49" },
+      { code: "+33", label: "FR +33" },
+      { code: "+90", label: "TR +90" },
+      { code: "+60", label: "MY +60" },
+      { code: "+65", label: "SG +65" },
+      { code: "+974", label: "QA +974" },
+      { code: "+965", label: "KW +965" },
+      { code: "+968", label: "OM +968" },
+      { code: "+973", label: "BH +973" },
+      { code: "+880", label: "BD +880" },
+      { code: "+93", label: "AF +93" },
+      { code: "+94", label: "LK +94" },
+      { code: "+977", label: "NP +977" },
+      { code: "+86", label: "CN +86" },
+      { code: "+81", label: "JP +81" },
+      { code: "+82", label: "KR +82" },
+      { code: "+20", label: "EG +20" },
+      { code: "+234", label: "NG +234" },
+      { code: "+27", label: "ZA +27" },
+      { code: "+55", label: "BR +55" },
+      { code: "+52", label: "MX +52" },
+      { code: "+7", label: "RU +7" },
+      { code: "+", label: "Other +" }
+    ];
+
+    function countryCodeOptionsHTML(selected = "+92") {
+      return COUNTRY_CODES.map(c =>
+        `<option value="${esc(c.code)}" ${c.code === selected ? "selected" : ""}>${esc(c.label)}</option>`
+      ).join("");
+    }
+
+    function normalizePhoneNumber(countryCode, rawNumber) {
+      const trimmed = String(rawNumber || "").trim();
+      if (!trimmed) return "";
+      if (trimmed.startsWith("+")) {
+        const digits = trimmed.replace(/\D/g, "");
+        return digits.length >= 7 && digits.length <= 15 ? `+${digits}` : "";
+      }
+      const ccDigits = String(countryCode || "+92").replace(/\D/g, "");
+      let localDigits = trimmed.replace(/\D/g, "");
+      if (!localDigits) return "";
+      if (!ccDigits) {
+        return localDigits.length >= 7 && localDigits.length <= 15 ? `+${localDigits}` : "";
+      }
+      if (localDigits.startsWith("00")) localDigits = localDigits.slice(2);
+      if (localDigits.startsWith(ccDigits) && localDigits.length > ccDigits.length + 6) {
+        return localDigits.length <= 15 ? `+${localDigits}` : "";
+      }
+      if (localDigits.startsWith("0")) localDigits = localDigits.replace(/^0+/, "");
+      const combined = `${ccDigits}${localDigits}`;
+      return combined.length >= 7 && combined.length <= 15 ? `+${combined}` : "";
+    }
+
+    function phonesMatch(storedPhone, inputCountryCode, inputRaw) {
+      const storedDigits = String(storedPhone || "").replace(/\D/g, "");
+      if (!storedDigits) return false;
+      const normalizedInput = normalizePhoneNumber(inputCountryCode, inputRaw).replace(/\D/g, "");
+      if (!normalizedInput) return false;
+      if (normalizedInput === storedDigits) return true;
+      const rawDigits = String(inputRaw || "").replace(/\D/g, "").replace(/^0+/, "");
+      if (rawDigits.length >= 9 && storedDigits.endsWith(rawDigits)) return true;
+      return false;
+    }
+
+    function maskPhoneNumber(phone) {
+      const clean = String(phone || "").trim();
+      if (!clean) return "Not set";
+      if (clean.length <= 6) return clean;
+      return `${clean.slice(0, 3)} ••••• ${clean.slice(-4)}`;
+    }
+
+    function splitPhoneForForm(storedPhone) {
+      const clean = String(storedPhone || "").trim();
+      if (!clean) return { code: "+92", local: "" };
+      const sorted = [...COUNTRY_CODES].filter(c => c.code !== "+").sort((a, b) => b.code.length - a.code.length);
+      for (const c of sorted) {
+        if (clean.startsWith(c.code)) {
+          return { code: c.code, local: clean.slice(c.code.length) };
+        }
+      }
+      return { code: "+", local: clean.replace(/^\+/, "") };
+    }
+
+    async function syncProfileToSupabase(handle, payload) {
+      if (!sb || !handle) return;
+      try {
+        const { error } = await sb
+          .from("device_profiles")
+          .upsert(payload, { onConflict: "device_ip" });
+        if (error) {
+          const corePayload = {
+            device_ip: payload.device_ip ?? handle,
+            ...(payload.full_name !== undefined ? { full_name: payload.full_name } : {}),
+            ...(payload.dob !== undefined ? { dob: payload.dob } : {}),
+            ...(payload.lock_type !== undefined ? { lock_type: payload.lock_type } : {}),
+            ...(payload.lock_hash !== undefined ? { lock_hash: payload.lock_hash } : {}),
+            ...(payload.lock_length !== undefined ? { lock_length: payload.lock_length } : {}),
+            ...(payload.onboarding_completed !== undefined ? { onboarding_completed: payload.onboarding_completed } : {}),
+            updated_at: payload.updated_at || new Date().toISOString()
+          };
+          await sb.from("device_profiles").upsert(corePayload, { onConflict: "device_ip" });
+        }
+      } catch {}
     }
 
     /* @HANDLE ACCOUNT & VAULT STORAGE ENGINE */
@@ -3627,6 +3837,7 @@
       if (!card) return;
       const todayISO = new Date().toISOString().split("T")[0];
       const rawHandleVal = (onboardState?.handle || "").replace(/^@/, "");
+      const phoneParts = splitPhoneForForm(onboardState?.phoneNumber || "");
       const isSignup = handleAuthMode === "signup";
 
       const tabsHTML = `
@@ -3640,7 +3851,7 @@
         card.innerHTML = `
           <div class="auth-emblem">${blingaLogoSVG("handle_signup")}</div>
           <h2>Create Your Vault</h2>
-          <p class="auth-sub">Pick a unique @handle — no email or phone needed</p>
+          <p class="auth-sub">Pick a unique @handle and add a recovery phone number</p>
           ${tabsHTML}
           <div class="auth-msg" id="handleAuthMsg"></div>
           <form onsubmit="submitHandleCreate(event)" style="text-align:left;">
@@ -3658,6 +3869,14 @@
             <div class="field">
               <label>Date of Birth</label>
               <input id="handleDobInput" type="date" value="${esc(onboardState?.dob || "")}" max="${todayISO}" required />
+            </div>
+            <div class="field">
+              <label>Phone Number (Any Country)</label>
+              <div class="phone-row">
+                <select id="handlePhoneCode" aria-label="Country code">${countryCodeOptionsHTML(phoneParts.code)}</select>
+                <input id="handlePhoneInput" type="tel" inputmode="tel" value="${esc(phoneParts.local)}" placeholder="300 1234567" autocomplete="tel" required />
+              </div>
+              <div class="field-hint">No verification code needed — required only if your vault locks after 4 wrong attempts.</div>
             </div>
             <button type="submit" id="handleCreateSubmitBtn" class="save-primary">Continue to Set Lock</button>
           </form>
@@ -3688,6 +3907,9 @@
       const handle = normalizeHandle(document.getElementById("handleCreateInput")?.value || "");
       const fullName = document.getElementById("handleNameInput")?.value.trim() || "";
       const dob = document.getElementById("handleDobInput")?.value.trim() || "";
+      const phoneCode = document.getElementById("handlePhoneCode")?.value || "+92";
+      const phoneRaw = document.getElementById("handlePhoneInput")?.value.trim() || "";
+      const phoneNumber = normalizePhoneNumber(phoneCode, phoneRaw);
       const msgEl = document.getElementById("handleAuthMsg");
       const btn = document.getElementById("handleCreateSubmitBtn");
 
@@ -3701,6 +3923,10 @@
       }
       if (!dob) {
         if (msgEl) { msgEl.textContent = "Please select your date of birth."; msgEl.className = "auth-msg err"; }
+        return;
+      }
+      if (!phoneNumber) {
+        if (msgEl) { msgEl.textContent = "Please enter a valid phone number (any country)."; msgEl.className = "auth-msg err"; }
         return;
       }
 
@@ -3734,14 +3960,15 @@
         const uid = await vaultKeyToUid(handle);
         pendingLoginHandle = null;
         currentHandle = handle;
-        currentUser = { id: uid, handle, user_metadata: { full_name: fullName, dob } };
-        currentProfile = { id: uid, device_ip: handle, full_name: fullName, dob, onboarding_completed: false };
+        currentUser = { id: uid, handle, user_metadata: { full_name: fullName, dob, phone_number: phoneNumber } };
+        currentProfile = { id: uid, device_ip: handle, full_name: fullName, dob, phone_number: phoneNumber, onboarding_completed: false };
 
         onboardState = {
           step: 2,
           handle,
           fullName,
           dob,
+          phoneNumber,
           lockType: "pin",
           lockStep: 1,
           firstSecret: "",
@@ -3775,7 +4002,12 @@
         const lockCfg = getVaultLockConfig(uid) || (profile?.lock_type && profile?.lock_hash ? {
           method: profile.lock_type,
           hash: profile.lock_hash,
-          length: profile.lock_length || null
+          length: profile.lock_length || null,
+          secondary: (profile.secondary_lock_type && profile.secondary_lock_hash) ? {
+            method: profile.secondary_lock_type,
+            hash: profile.secondary_lock_hash,
+            length: profile.secondary_lock_length || null
+          } : null
         } : null);
 
         if (!profile?.full_name || !profile?.dob || !lockCfg) {
@@ -3786,6 +4018,7 @@
         pendingLoginHandle = handle;
         safeSession.removeItem("wallet_signed_out_handle");
         sessionUnlocked = false;
+        lockStage = "layer1";
         await enterWallet(probeUser);
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = "Continue"; }
@@ -3794,6 +4027,8 @@
 
     function switchHandleAccount() {
       closeLockSetupModal();
+      closePhoneModal();
+      closeSecurityNoticeModal();
       closeAccountModal();
       closeDetailsModal();
       closeAddModal();
@@ -3801,6 +4036,7 @@
       safeStore.removeItem("wallet_active_handle");
       safeSession.removeItem("wallet_signed_out_handle");
       sessionUnlocked = false;
+      lockStage = "layer1";
       currentHandle = null;
       currentUser = null;
       currentProfile = null;
@@ -3887,17 +4123,33 @@
       }
     }
 
-    /* VAULT LOCK: MANDATORY 4-DIGIT PIN, 4x4 PATTERN, OR TEXT PASSWORD */
+    /* VAULT LOCK: MANDATORY 4-DIGIT PIN, 4x4 PATTERN, OR TEXT PASSWORD + DUAL LAYER + 4-ATTEMPT LOCKOUT */
+    const MAX_LOCK_ATTEMPTS = 4;
     function lockKey(uid) { return `wallet_lock_${uid}`; }
+    function lockStateKey(uid) { return `wallet_lock_state_${uid}`; }
+    function secNoticeKey(uid) { return `wallet_sec_notice_v2_${uid}`; }
     function profileCacheKey(uid) { return `wallet_profile_cache_${uid}`; }
+
+    function isValidLockSub(sub) {
+      return Boolean(sub && (sub.method === "pin" || sub.method === "pattern" || sub.method === "password") && sub.hash);
+    }
 
     function getVaultLockConfig(uid) {
       if (!uid) return null;
       try {
         const raw = safeStore.getItem(lockKey(uid));
         const parsed = raw ? JSON.parse(raw) : null;
-        if (parsed && (parsed.method === "pin" || parsed.method === "pattern" || parsed.method === "password") && parsed.hash) {
-          return parsed;
+        if (isValidLockSub(parsed)) {
+          return {
+            method: parsed.method,
+            hash: parsed.hash,
+            length: parsed.length || null,
+            secondary: isValidLockSub(parsed.secondary) ? {
+              method: parsed.secondary.method,
+              hash: parsed.secondary.hash,
+              length: parsed.secondary.length || null
+            } : null
+          };
         }
         return null;
       } catch { return null; }
@@ -3907,6 +4159,43 @@
       if (!uid) return;
       safeStore.setItem(lockKey(uid), JSON.stringify(cfg));
       syncLockHeaderButton();
+    }
+
+    function getLockAttemptState(uid) {
+      if (!uid) return { failedAttempts: 0, lockedOut: false };
+      try {
+        const raw = safeStore.getItem(lockStateKey(uid));
+        const parsed = raw ? JSON.parse(raw) : null;
+        return {
+          failedAttempts: Number(parsed?.failedAttempts) || 0,
+          lockedOut: Boolean(parsed?.lockedOut)
+        };
+      } catch {
+        return { failedAttempts: 0, lockedOut: false };
+      }
+    }
+
+    function saveLockAttemptState(uid, state) {
+      if (!uid) return;
+      safeStore.setItem(lockStateKey(uid), JSON.stringify({
+        failedAttempts: Number(state?.failedAttempts) || 0,
+        lockedOut: Boolean(state?.lockedOut)
+      }));
+    }
+
+    function resetLockAttemptState(uid) {
+      saveLockAttemptState(uid, { failedAttempts: 0, lockedOut: false });
+    }
+
+    function recordFailedUnlockAttempt(uid) {
+      const cur = getLockAttemptState(uid);
+      const nextCount = cur.failedAttempts + 1;
+      const next = {
+        failedAttempts: nextCount,
+        lockedOut: nextCount >= MAX_LOCK_ATTEMPTS
+      };
+      saveLockAttemptState(uid, next);
+      return next;
     }
 
     function activeLockUid() {
@@ -4049,6 +4338,7 @@
     }
 
     let lockUnlockPin = "";
+    let lockStage = "layer1"; // "layer1" | "layer2" | "recovery"
 
     function toggleSecretField(inputId, btnEl) {
       const inp = document.getElementById(inputId);
@@ -4059,7 +4349,14 @@
       btnEl.setAttribute("aria-label", show ? "Hide password" : "Show password");
     }
 
-    function openLockView() {
+    function describeLockPrompt(sub) {
+      if (!sub) return "Enter your lock";
+      if (sub.method === "pin") return `Enter ${sub.length || 4}-digit PIN`;
+      if (sub.method === "password") return "Enter your text password";
+      return "Draw your 4\u00d74 unlock pattern";
+    }
+
+    function openLockView(customStatus = "", preserveStage = false) {
       const uid = activeLockUid();
       const cfg = getVaultLockConfig(uid);
       if (!cfg) {
@@ -4067,18 +4364,75 @@
         return showView("walletView");
       }
 
+      const attemptState = getLockAttemptState(uid);
+      if (attemptState.lockedOut) {
+        lockStage = "recovery";
+      } else if (!preserveStage || (lockStage !== "layer1" && lockStage !== "layer2")) {
+        lockStage = "layer1";
+      }
+      if (lockStage === "layer2" && !cfg.secondary) {
+        lockStage = "layer1";
+      }
+
       lockUnlockPin = "";
       const panel = document.getElementById("lockPanel");
       const firstName = currentProfile?.full_name?.split(" ")[0] || "Your";
-      const methodLabel = cfg.method === "pin"
-        ? `Enter ${cfg.length || 4}-digit PIN`
-        : cfg.method === "password"
-          ? "Enter your text password"
-          : "Draw your 4\u00d74 unlock pattern";
+      const hasDual = Boolean(cfg.secondary);
+
+      if (lockStage === "recovery") {
+        const hasPhone = Boolean(currentProfile?.phone_number);
+        const heading = "Vault Security Lock";
+        const subText = customStatus || (hasPhone
+          ? "4 wrong attempts reached. Enter the phone number used to create this account."
+          : "4 wrong attempts reached. Enter your account Date of Birth to continue.");
+
+        const recoveryForm = hasPhone
+          ? `
+            <form class="lock-pass-form" onsubmit="submitLockoutPhoneVerify(event)" style="margin-bottom:14px;">
+              <div class="field">
+                <label>Account Phone Number</label>
+                <div class="phone-row">
+                  <select id="recoveryPhoneCode" aria-label="Country code">${countryCodeOptionsHTML("+92")}</select>
+                  <input id="recoveryPhoneInput" type="tel" inputmode="tel" placeholder="300 1234567" autocomplete="tel" required autofocus />
+                </div>
+              </div>
+              <button type="submit" class="save-primary">Verify Phone &amp; Continue</button>
+            </form>
+          `
+          : `
+            <form class="lock-pass-form" onsubmit="submitLockoutDobVerify(event)" style="margin-bottom:14px;">
+              <div class="field">
+                <label>Account Date of Birth</label>
+                <input id="recoveryDobInput" type="date" required />
+              </div>
+              <button type="submit" class="save-primary">Verify &amp; Continue</button>
+            </form>
+          `;
+
+        panel.innerHTML = `
+          <div class="lock-badge" style="color:#ff6961;">${ICONS.lock}</div>
+          <div class="lock-step-pill warn">Security Lockout &bull; Identity Check</div>
+          <h2>${esc(heading)}</h2>
+          <p class="lock-sub" id="lockUnlockStatus">${esc(subText)}</p>
+          ${recoveryForm}
+          <div class="auth-foot-links" style="margin-top:6px;">
+            <button type="button" class="text-link" onclick="switchHandleAccount()">Switch @handle</button>
+            <button type="button" class="text-link" onclick="signOutUser()">Back to Home</button>
+          </div>
+        `;
+        showView("lockView");
+        return;
+      }
+
+      const activeSub = lockStage === "layer2" ? cfg.secondary : cfg;
+      const defaultPrompt = lockStage === "layer2"
+        ? `Step 2 of 2: ${describeLockPrompt(activeSub)}`
+        : describeLockPrompt(activeSub);
+      const statusText = customStatus || defaultPrompt;
 
       let inputHTML = "";
-      if (cfg.method === "pin") {
-        const len = cfg.length || 4;
+      if (activeSub.method === "pin") {
+        const len = activeSub.length || 4;
         inputHTML = `
           <div class="pin-dots" id="unlockPinDots">
             ${Array.from({ length: len }, () => `<span class="pin-dot"></span>`).join("")}
@@ -4090,38 +4444,42 @@
             <button type="button" class="pin-key ghost" onclick="backspaceUnlockPin()">&#9003;</button>
           </div>
         `;
-      } else if (cfg.method === "password") {
+      } else if (activeSub.method === "password") {
+        const ph = lockStage === "layer2" ? "Enter secondary password" : "Enter your text password";
         inputHTML = `
           <form class="lock-pass-form" onsubmit="submitUnlockTextPass(event)" style="margin-bottom:14px;">
             <div class="field">
               <div class="input-wrap">
-                <input id="unlockTextPassInput" type="password" placeholder="Enter your text password" autocomplete="current-password" required autofocus />
+                <input id="unlockTextPassInput" type="password" placeholder="${esc(ph)}" autocomplete="current-password" required autofocus />
                 <button type="button" class="pw-toggle" aria-label="Show password" onclick="toggleSecretField('unlockTextPassInput', this)">${ICONS.eye}</button>
               </div>
             </div>
-            <button type="submit" class="save-primary">Unlock Vault</button>
+            <button type="submit" class="save-primary">${lockStage === "layer2" ? "Verify &amp; Unlock" : "Unlock Vault"}</button>
           </form>
         `;
       } else {
         inputHTML = patternGridMarkup("patternPad");
       }
 
-      const handleLabel = currentUser?.handle || currentHandle || "@vault";
+      const stepPillHTML = hasDual
+        ? `<div class="lock-step-pill">${lockStage === "layer2" ? "Layer 2 of 2 &bull; Dual Lock" : "Layer 1 of 2 &bull; Primary Lock"}</div>`
+        : "";
+
       panel.innerHTML = `
         <div class="lock-badge">${ICONS.lock}</div>
-        <h2>${esc(firstName)} Vault Locked</h2>
-        <div class="ip-pill-badge"><span class="ip-pill-dot"></span><span>${esc(handleLabel)}</span></div>
-        <p class="lock-sub" id="lockUnlockStatus">${esc(methodLabel)}</p>
+        <h2>${lockStage === "layer2" ? "Dual Security Check" : `${esc(firstName)} Vault Locked`}</h2>
+        ${stepPillHTML}
+        <p class="lock-sub" id="lockUnlockStatus">${esc(statusText)}</p>
         ${inputHTML}
         <div class="auth-foot-links" style="margin-top:6px;">
-          <button type="button" class="text-link" onclick="switchHandleAccount()">Switch @handle</button>
+          ${lockStage === "layer2" ? `<button type="button" class="text-link" onclick="restartLockToLayer1()">Back to Layer 1</button>` : `<button type="button" class="text-link" onclick="switchHandleAccount()">Switch @handle</button>`}
           <button type="button" class="text-link" onclick="signOutUser()">Back to Home</button>
         </div>
       `;
 
       showView("lockView");
 
-      if (cfg.method === "pattern") {
+      if (activeSub.method === "pattern") {
         const wrap = panel.querySelector("#patternPad");
         createPatternController(wrap, async (seq, ctrl) => {
           if (seq.length < 4) {
@@ -4130,17 +4488,108 @@
             return;
           }
           const h = await hashVaultSecret(seq.join("-"), uid);
-          if (h === cfg.hash) {
-            SoundFX.playMetalFlip(false);
-            await unlockWalletToMain();
+          if (h === activeSub.hash) {
+            await handleLockStageSuccess();
           } else {
-            document.getElementById("lockUnlockStatus").textContent = "Incorrect pattern — try again";
-            panel.classList.remove("shake-anim");
-            void panel.offsetWidth;
-            panel.classList.add("shake-anim");
             ctrl.flashError();
+            handleLockStageFailure("Incorrect pattern");
           }
         });
+      }
+    }
+
+    function restartLockToLayer1() {
+      lockStage = "layer1";
+      openLockView("", true);
+    }
+
+    async function handleLockStageSuccess() {
+      const uid = activeLockUid();
+      const cfg = getVaultLockConfig(uid);
+      if (!cfg) return;
+      if (lockStage === "layer1" && cfg.secondary) {
+        lockStage = "layer2";
+        SoundFX.playMetalClick();
+        openLockView("Layer 1 verified — enter your secondary lock", true);
+        return;
+      }
+      resetLockAttemptState(uid);
+      lockStage = "layer1";
+      SoundFX.playMetalFlip(false);
+      await unlockWalletToMain();
+    }
+
+    function handleLockStageFailure(prefixLabel = "Incorrect") {
+      const uid = activeLockUid();
+      const st = recordFailedUnlockAttempt(uid);
+      const panel = document.getElementById("lockPanel");
+      if (st.lockedOut) {
+        lockStage = "recovery";
+        SoundFX.playMetalClick();
+        openLockView("4 wrong attempts reached. Enter the phone number used to create this account.", true);
+        return;
+      }
+      const left = MAX_LOCK_ATTEMPTS - st.failedAttempts;
+      const statusEl = document.getElementById("lockUnlockStatus");
+      if (statusEl) {
+        statusEl.textContent = `${prefixLabel} — ${left} attempt${left === 1 ? "" : "s"} left`;
+        statusEl.classList.add("err-txt");
+      }
+      if (panel) {
+        panel.classList.remove("shake-anim");
+        void panel.offsetWidth;
+        panel.classList.add("shake-anim");
+      }
+    }
+
+    async function submitLockoutPhoneVerify(e) {
+      e.preventDefault();
+      const uid = activeLockUid();
+      const code = document.getElementById("recoveryPhoneCode")?.value || "+92";
+      const raw = document.getElementById("recoveryPhoneInput")?.value.trim() || "";
+      if (phonesMatch(currentProfile?.phone_number, code, raw)) {
+        resetLockAttemptState(uid);
+        lockStage = "layer1";
+        SoundFX.playMetalClick();
+        toast("Phone verified");
+        openLockView("Phone verified! Now enter your primary lock.", true);
+      } else {
+        const panel = document.getElementById("lockPanel");
+        const statusEl = document.getElementById("lockUnlockStatus");
+        if (statusEl) {
+          statusEl.textContent = "Phone number does not match this account. Try again.";
+          statusEl.classList.add("err-txt");
+        }
+        if (panel) {
+          panel.classList.remove("shake-anim");
+          void panel.offsetWidth;
+          panel.classList.add("shake-anim");
+        }
+      }
+    }
+
+    async function submitLockoutDobVerify(e) {
+      e.preventDefault();
+      const uid = activeLockUid();
+      const enteredDob = document.getElementById("recoveryDobInput")?.value.trim() || "";
+      if (enteredDob && enteredDob === currentProfile?.dob) {
+        resetLockAttemptState(uid);
+        lockStage = "layer1";
+        SoundFX.playMetalClick();
+        toast("Identity verified");
+        openLockView("Verified! Now enter your primary lock.", true);
+      } else {
+        const panel = document.getElementById("lockPanel");
+        const statusEl = document.getElementById("lockUnlockStatus");
+        if (statusEl) {
+          statusEl.textContent = "Date of birth does not match this account.";
+          statusEl.classList.add("err-txt");
+        }
+        if (panel) {
+          panel.classList.remove("shake-anim");
+          void panel.offsetWidth;
+          panel.classList.add("shake-anim");
+        }
       }
     }
 
@@ -4149,20 +4598,16 @@
       const uid = activeLockUid();
       const cfg = getVaultLockConfig(uid);
       if (!cfg) return;
+      const activeSub = lockStage === "layer2" && cfg.secondary ? cfg.secondary : cfg;
       const inp = document.getElementById("unlockTextPassInput");
       const val = inp?.value || "";
       if (!val) return;
       const h = await hashVaultSecret(val, uid);
-      if (h === cfg.hash) {
-        SoundFX.playMetalFlip(false);
-        await unlockWalletToMain();
+      if (h === activeSub.hash) {
+        await handleLockStageSuccess();
       } else {
-        const panel = document.getElementById("lockPanel");
-        document.getElementById("lockUnlockStatus").textContent = "Incorrect password — try again";
-        panel.classList.remove("shake-anim");
-        void panel.offsetWidth;
-        panel.classList.add("shake-anim");
         if (inp) { inp.value = ""; inp.focus(); }
+        handleLockStageFailure("Incorrect password");
       }
     }
 
@@ -4176,22 +4621,18 @@
       const uid = activeLockUid();
       const cfg = getVaultLockConfig(uid);
       if (!cfg) return;
-      const targetLen = cfg.length || 4;
+      const activeSub = lockStage === "layer2" && cfg.secondary ? cfg.secondary : cfg;
+      const targetLen = activeSub.length || 4;
       if (lockUnlockPin.length >= targetLen) return;
       lockUnlockPin += digit;
       updateUnlockPinDots(lockUnlockPin.length);
 
       if (lockUnlockPin.length === targetLen) {
         const h = await hashVaultSecret(lockUnlockPin, uid);
-        if (h === cfg.hash) {
-          SoundFX.playMetalFlip(false);
-          await unlockWalletToMain();
+        if (h === activeSub.hash) {
+          await handleLockStageSuccess();
         } else {
-          const panel = document.getElementById("lockPanel");
-          document.getElementById("lockUnlockStatus").textContent = "Wrong PIN — try again";
-          panel.classList.remove("shake-anim");
-          void panel.offsetWidth;
-          panel.classList.add("shake-anim");
+          handleLockStageFailure("Wrong PIN");
           setTimeout(() => {
             lockUnlockPin = "";
             updateUnlockPinDots(0);
@@ -4227,6 +4668,7 @@
       } else {
         renderCards();
       }
+      maybeShowSecurityNotice(currentUser?.id);
     }
 
     function lockWalletNow() {
@@ -4236,7 +4678,10 @@
       closeAccountModal();
       closeDetailsModal();
       closeAddModal();
+      closePhoneModal();
+      closeSecurityNoticeModal();
       sessionUnlocked = false;
+      lockStage = "layer1";
       SoundFX.updateScrollAir(0);
       openLockView();
       toast("Blinga Wallets locked");
@@ -4248,6 +4693,7 @@
       handle: "",
       fullName: "",
       dob: "",
+      phoneNumber: "",
       lockType: "pin", // "pin" | "pattern" | "password"
       lockStep: 1,
       firstSecret: "",
@@ -4258,7 +4704,8 @@
       const h = currentUser?.handle || currentHandle || "";
       const preName = currentProfile?.full_name || currentUser?.user_metadata?.full_name || "";
       const preDob = currentProfile?.dob || currentUser?.user_metadata?.dob || "";
-      if (!isValidHandle(h) || !preName || !preDob) {
+      const prePhone = currentProfile?.phone_number || currentUser?.user_metadata?.phone_number || "";
+      if (!isValidHandle(h) || !preName || !preDob || !prePhone) {
         openHandleAuthView("signup");
         return;
       }
@@ -4267,6 +4714,7 @@
         handle: h,
         fullName: preName,
         dob: preDob,
+        phoneNumber: prePhone,
         lockType: "pin",
         lockStep: 1,
         firstSecret: "",
@@ -4346,23 +4794,29 @@
       const lockCfg = {
         method,
         hash,
-        length: method === "pin" ? (length || 4) : null
+        length: method === "pin" ? (length || 4) : null,
+        secondary: null
       };
 
       saveVaultLockConfig(uid, lockCfg);
+      resetLockAttemptState(uid);
+      safeStore.setItem(secNoticeKey(uid), "1");
 
       const handle = normalizeHandle(onboardState.handle || currentUser.handle || currentHandle);
       const fullName = onboardState.fullName.trim();
       const dob = onboardState.dob.trim();
+      const phoneNumber = (onboardState.phoneNumber || currentProfile?.phone_number || "").trim();
 
       const profileRecord = {
         device_ip: handle,
         full_name: fullName,
         dob,
+        phone_number: phoneNumber,
         lock_type: lockCfg.method,
         lock_hash: lockCfg.hash,
         lock_length: lockCfg.length,
-        onboarding_completed: true
+        onboarding_completed: true,
+        security_notice_v2_seen: true
       };
 
       currentHandle = handle;
@@ -4370,13 +4824,10 @@
       safeStore.setItem(ipProfileKey(handle), JSON.stringify(profileRecord));
       safeStore.setItem(profileCacheKey(uid), JSON.stringify(profileRecord));
 
-      if (sb) {
-        try {
-          await sb
-            .from("device_profiles")
-            .upsert({ ...profileRecord, updated_at: new Date().toISOString() }, { onConflict: "device_ip" });
-        } catch {}
-      }
+      await syncProfileToSupabase(handle, {
+        ...profileRecord,
+        updated_at: new Date().toISOString()
+      });
 
       currentProfile = {
         ...(currentProfile || {}),
@@ -4522,21 +4973,29 @@
       await completeMandatoryOnboarding("password", p1, null);
     }
 
-    /* LOCK SETUP MODAL (SECURITY SETTINGS FOR CHANGING PIN, 4x4 PATTERN, OR TEXT PASS) */
+    /* LOCK SETUP MODAL (PRIMARY + DUAL LAYER 2 PASSWORD SECURITY) */
     let setupState = {
-      type: "pin",      // "pin" | "pattern" | "password"
+      target: "primary", // "primary" | "secondary"
+      type: "pin",       // "pin" | "pattern" | "password"
       pinLen: 4,
       step: 1,
       firstSecret: ""
     };
 
-    function openLockSetupModal() {
+    function openLockSetupModal(target = "primary") {
       const uid = activeLockUid();
       if (!uid) return;
       const existing = getVaultLockConfig(uid);
+      const isSecondary = target === "secondary";
+      const refCfg = isSecondary ? existing?.secondary : existing;
       setupState = {
-        type: existing?.method === "pattern" ? "pattern" : existing?.method === "password" ? "password" : "pin",
-        pinLen: existing?.length || 4,
+        target: isSecondary ? "secondary" : "primary",
+        type: refCfg?.method === "pattern"
+          ? "pattern"
+          : refCfg?.method === "password"
+            ? "password"
+            : (isSecondary ? "password" : "pin"),
+        pinLen: refCfg?.length || 4,
         step: 1,
         firstSecret: ""
       };
@@ -4569,6 +5028,9 @@
 
     function renderLockSetupModal() {
       const sheet = document.getElementById("lockSetupSheet");
+      const uid = activeLockUid();
+      const existing = getVaultLockConfig(uid);
+      const isSecondary = setupState.target === "secondary";
 
       const cardsMarkup = `
         <div class="lock-option-grid">
@@ -4595,7 +5057,7 @@
             <button type="button" class="auth-tab ${setupState.pinLen === 6 ? "active" : ""}" onclick="setSetupPinLength(6)">6-Digit PIN</button>
           </div>
           <p class="auth-sub" style="text-align:center; margin-bottom:14px;" id="setupPinPrompt">
-            ${setupState.step === 1 ? `Enter a new ${setupState.pinLen}-digit PIN` : "Confirm your PIN"}
+            ${setupState.step === 1 ? `Enter a ${isSecondary ? "secondary" : "new"} ${setupState.pinLen}-digit PIN` : "Confirm your PIN"}
           </p>
           <div class="pin-dots" id="setupPinDots">
             ${Array.from({ length: setupState.pinLen }, () => `<span class="pin-dot"></span>`).join("")}
@@ -4610,12 +5072,12 @@
       } else if (setupState.type === "password") {
         bodyMarkup = `
           <p class="auth-sub" style="text-align:center; margin-bottom:12px;">
-            Set a custom text password (min 4 characters)
+            ${isSecondary ? "Set your Layer 2 password (required right after your primary lock)" : "Set a custom text password (min 4 characters)"}
           </p>
           <div class="auth-msg" id="setupPassMsg"></div>
           <form class="lock-pass-form" onsubmit="submitSetupTextPass(event)">
             <div class="field">
-              <label>New Text Password</label>
+              <label>${isSecondary ? "Secondary Text Password" : "New Text Password"}</label>
               <div class="input-wrap">
                 <input id="setupPass1" type="password" minlength="4" placeholder="Enter text password" autocomplete="new-password" required />
                 <button type="button" class="pw-toggle" aria-label="Show password" onclick="toggleSecretField('setupPass1', this)">${ICONS.eye}</button>
@@ -4628,7 +5090,7 @@
                 <button type="button" class="pw-toggle" aria-label="Show password" onclick="toggleSecretField('setupPass2', this)">${ICONS.eye}</button>
               </div>
             </div>
-            <button type="submit" class="save-primary">Save Text Password</button>
+            <button type="submit" class="save-primary">${isSecondary ? "Save Dual Password" : "Save Text Password"}</button>
           </form>
         `;
       } else {
@@ -4640,14 +5102,20 @@
         `;
       }
 
+      const disableBtnHTML = isSecondary && existing?.secondary
+        ? `<button type="button" class="water-pill danger-pill" style="width:100%; padding:12px; margin-top:12px;" onclick="removeSecondaryLock()">Disable Dual Password (Layer 2)</button>`
+        : "";
+
       sheet.innerHTML = `
         <div class="sheet-handle"></div>
         <div class="sheet-top">
-          <h2>Vault Lock Security</h2>
+          <h2>${isSecondary ? "Dual Password (Layer 2)" : "Primary Vault Lock"}</h2>
           <button type="button" class="water-pill icon-only" onclick="closeLockSetupModal()">${ICONS.close}</button>
         </div>
+        ${isSecondary ? `<p class="auth-sub" style="text-align:left; margin-top:-6px; margin-bottom:14px;">Unlock requires your primary lock first, then this second password.</p>` : ""}
         ${cardsMarkup}
         ${bodyMarkup}
+        ${disableBtnHTML}
       `;
 
       if (setupState.type === "pattern") {
@@ -4742,10 +5210,76 @@
       const uid = activeLockUid();
       if (!uid) return;
       const hash = await hashVaultSecret(secret, uid);
-      const lockCfg = {
+      const existing = getVaultLockConfig(uid) || {};
+      const subObj = {
         method,
         hash,
         length: method === "pin" ? (length || 4) : null
+      };
+
+      const lockCfg = setupState.target === "secondary"
+        ? {
+            method: existing.method || "pin",
+            hash: existing.hash || "",
+            length: existing.length || null,
+            secondary: subObj
+          }
+        : {
+            ...subObj,
+            secondary: existing.secondary || null
+          };
+
+      saveVaultLockConfig(uid, lockCfg);
+      resetLockAttemptState(uid);
+
+      const handle = currentUser?.handle || currentHandle;
+      if (handle) {
+        try {
+          const prevRaw = safeStore.getItem(ipProfileKey(handle));
+          const prev = prevRaw ? JSON.parse(prevRaw) : {};
+          const updatedProfile = {
+            ...prev,
+            device_ip: handle,
+            lock_type: lockCfg.method,
+            lock_hash: lockCfg.hash,
+            lock_length: lockCfg.length,
+            secondary_lock_type: lockCfg.secondary?.method || null,
+            secondary_lock_hash: lockCfg.secondary?.hash || null,
+            secondary_lock_length: lockCfg.secondary?.length || null
+          };
+          safeStore.setItem(ipProfileKey(handle), JSON.stringify(updatedProfile));
+          safeStore.setItem(profileCacheKey(uid), JSON.stringify(updatedProfile));
+          currentProfile = { ...(currentProfile || {}), ...updatedProfile };
+        } catch {}
+      }
+
+      await syncProfileToSupabase(handle, {
+        device_ip: handle,
+        lock_type: lockCfg.method,
+        lock_hash: lockCfg.hash,
+        lock_length: lockCfg.length,
+        secondary_lock_type: lockCfg.secondary?.method || null,
+        secondary_lock_hash: lockCfg.secondary?.hash || null,
+        secondary_lock_length: lockCfg.secondary?.length || null,
+        updated_at: new Date().toISOString()
+      });
+
+      sessionUnlocked = true;
+      closeLockSetupModal();
+      SoundFX.playMetalFlip(false);
+      toast(setupState.target === "secondary" ? "Dual password enabled" : "Primary lock updated");
+    }
+
+    async function removeSecondaryLock() {
+      const uid = activeLockUid();
+      if (!uid) return;
+      const existing = getVaultLockConfig(uid);
+      if (!existing) return;
+      const lockCfg = {
+        method: existing.method,
+        hash: existing.hash,
+        length: existing.length || null,
+        secondary: null
       };
       saveVaultLockConfig(uid, lockCfg);
 
@@ -4754,31 +5288,159 @@
         try {
           const prevRaw = safeStore.getItem(ipProfileKey(handle));
           const prev = prevRaw ? JSON.parse(prevRaw) : {};
-          safeStore.setItem(ipProfileKey(handle), JSON.stringify({
+          const updated = {
             ...prev,
             device_ip: handle,
-            lock_type: lockCfg.method,
-            lock_hash: lockCfg.hash,
-            lock_length: lockCfg.length
-          }));
+            secondary_lock_type: null,
+            secondary_lock_hash: null,
+            secondary_lock_length: null
+          };
+          safeStore.setItem(ipProfileKey(handle), JSON.stringify(updated));
+          safeStore.setItem(profileCacheKey(uid), JSON.stringify(updated));
+          currentProfile = { ...(currentProfile || {}), ...updated };
         } catch {}
       }
 
-      if (sb && handle) {
-        try {
-          await sb.from("device_profiles").update({
-            lock_type: lockCfg.method,
-            lock_hash: lockCfg.hash,
-            lock_length: lockCfg.length,
-            updated_at: new Date().toISOString()
-          }).eq("device_ip", handle);
-        } catch {}
-      }
+      await syncProfileToSupabase(handle, {
+        device_ip: handle,
+        secondary_lock_type: null,
+        secondary_lock_hash: null,
+        secondary_lock_length: null,
+        updated_at: new Date().toISOString()
+      });
 
-      sessionUnlocked = true;
       closeLockSetupModal();
-      SoundFX.playMetalFlip(false);
-      toast("Vault lock updated");
+      SoundFX.playMetalClick();
+      toast("Dual password removed");
+    }
+
+    function maybeShowSecurityNotice(uid) {
+      if (!uid) return;
+      if (safeStore.getItem(secNoticeKey(uid)) === "1" || currentProfile?.security_notice_v2_seen) {
+        return;
+      }
+      safeStore.setItem(secNoticeKey(uid), "1");
+      if (currentProfile) currentProfile.security_notice_v2_seen = true;
+      const handle = currentUser?.handle || currentHandle;
+      if (handle) {
+        try {
+          const prevRaw = safeStore.getItem(ipProfileKey(handle));
+          const prev = prevRaw ? JSON.parse(prevRaw) : {};
+          safeStore.setItem(ipProfileKey(handle), JSON.stringify({ ...prev, security_notice_v2_seen: true }));
+        } catch {}
+      }
+      setTimeout(() => {
+        if (sessionUnlocked && currentUser?.id === uid) {
+          openSecurityNoticeModal();
+        }
+      }, 420);
+    }
+
+    function openSecurityNoticeModal() {
+      const sheet = document.getElementById("securityNoticeSheet");
+      if (!sheet) return;
+      sheet.innerHTML = `
+        <div class="sheet-handle"></div>
+        <div class="sec-notice-head">
+          <div class="sec-notice-icon">${ICONS.lock}</div>
+          <h2>New Security Features Added</h2>
+          <p>Your Blinga Wallets vault now supports 3-layer protection.</p>
+        </div>
+        <div class="info-sheet-body">
+          <div class="info-card-block">
+            <strong>Dual Passwords (2-Step Unlock)</strong>
+            <p>Combine your primary PIN or 4&times;4 pattern with a secondary password in Account &amp; Security.</p>
+          </div>
+          <div class="info-card-block">
+            <strong>4-Attempt Lockout Guard</strong>
+            <p>After 4 wrong unlock attempts, your vault locks and verifies your account phone number before retrying.</p>
+          </div>
+          <div class="info-card-block">
+            <strong>Check Account &amp; Security</strong>
+            <p>Visit the Account section anytime to set up your dual password and recovery phone number.</p>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="water-pill" style="flex:1;" onclick="closeSecurityNoticeModal()">Got It</button>
+          <button type="button" class="save-primary" style="flex:2; margin-top:0;" onclick="closeSecurityNoticeModal(); openAccountModal();">Account &amp; Security</button>
+        </div>
+      `;
+      document.getElementById("securityNoticeModal").classList.add("open");
+    }
+
+    function closeSecurityNoticeModal(e) {
+      if (!e || e.target === document.getElementById("securityNoticeModal")) {
+        document.getElementById("securityNoticeModal").classList.remove("open");
+      }
+    }
+
+    function openPhoneModal() {
+      const sheet = document.getElementById("phoneSheet");
+      if (!sheet) return;
+      const parts = splitPhoneForForm(currentProfile?.phone_number || "");
+      sheet.innerHTML = `
+        <div class="sheet-handle"></div>
+        <div class="sheet-top">
+          <h2>Recovery Phone Number</h2>
+          <button type="button" class="water-pill icon-only" onclick="closePhoneModal()">${ICONS.close}</button>
+        </div>
+        <p class="auth-sub" style="text-align:left; margin-top:-6px; margin-bottom:14px;">
+          Used to verify your identity if your vault locks after 4 wrong attempts. No SMS verification needed.
+        </p>
+        <div class="auth-msg" id="phoneModalMsg"></div>
+        <form onsubmit="saveRecoveryPhone(event)">
+          <div class="field">
+            <label>Phone Number (Any Country)</label>
+            <div class="phone-row">
+              <select id="editPhoneCode" aria-label="Country code">${countryCodeOptionsHTML(parts.code)}</select>
+              <input id="editPhoneInput" type="tel" inputmode="tel" value="${esc(parts.local)}" placeholder="300 1234567" autocomplete="tel" required autofocus />
+            </div>
+          </div>
+          <button type="submit" class="save-primary">Save Phone Number</button>
+        </form>
+      `;
+      document.getElementById("phoneModal").classList.add("open");
+    }
+
+    function closePhoneModal(e) {
+      if (!e || e.target === document.getElementById("phoneModal")) {
+        document.getElementById("phoneModal").classList.remove("open");
+      }
+    }
+
+    async function saveRecoveryPhone(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const code = document.getElementById("editPhoneCode")?.value || "+92";
+      const raw = document.getElementById("editPhoneInput")?.value.trim() || "";
+      const phone = normalizePhoneNumber(code, raw);
+      const msgEl = document.getElementById("phoneModalMsg");
+      if (!phone) {
+        if (msgEl) { msgEl.textContent = "Please enter a valid phone number."; msgEl.className = "auth-msg err"; }
+        return;
+      }
+
+      const uid = currentUser.id;
+      const handle = currentUser.handle || currentHandle;
+      try {
+        const prevRaw = safeStore.getItem(ipProfileKey(handle));
+        const prev = prevRaw ? JSON.parse(prevRaw) : {};
+        const updated = { ...prev, device_ip: handle, phone_number: phone };
+        safeStore.setItem(ipProfileKey(handle), JSON.stringify(updated));
+        safeStore.setItem(profileCacheKey(uid), JSON.stringify(updated));
+      } catch {}
+
+      await syncProfileToSupabase(handle, {
+        device_ip: handle,
+        phone_number: phone,
+        updated_at: new Date().toISOString()
+      });
+
+      currentProfile = { ...(currentProfile || {}), phone_number: phone };
+      closePhoneModal();
+      SoundFX.playMetalClick();
+      toast("Recovery phone saved");
+      openAccountModal();
     }
 
     async function ensureUserProfile(user) {
@@ -4798,9 +5460,10 @@
             .maybeSingle();
 
           if (!error && existing) {
-            safeStore.setItem(ipProfileKey(handle), JSON.stringify(existing));
+            const merged = { ...(cached || {}), ...existing };
+            safeStore.setItem(ipProfileKey(handle), JSON.stringify(merged));
             return {
-              ...existing,
+              ...merged,
               id: user.id,
               device_ip: handle
             };
@@ -4815,6 +5478,7 @@
             device_ip: handle,
             full_name: "",
             dob: "",
+            phone_number: "",
             onboarding_completed: false
           };
     }
@@ -4872,7 +5536,12 @@
         const profLock = {
           method: currentProfile.lock_type,
           hash: currentProfile.lock_hash,
-          length: currentProfile.lock_length || null
+          length: currentProfile.lock_length || null,
+          secondary: (currentProfile.secondary_lock_type && currentProfile.secondary_lock_hash) ? {
+            method: currentProfile.secondary_lock_type,
+            hash: currentProfile.secondary_lock_hash,
+            length: currentProfile.secondary_lock_length || null
+          } : null
         };
         saveVaultLockConfig(user.id, profLock);
         lockCfg = profLock;
@@ -4897,11 +5566,14 @@
       showView("walletView");
       document.getElementById("cardCount").textContent = "Syncing your vault...";
       await loadUserCards();
+      maybeShowSecurityNotice(user.id);
     }
 
     async function signOutUser(clearSavedHandle = false) {
       exitCardFocus(true, true);
       closeLockSetupModal();
+      closePhoneModal();
+      closeSecurityNoticeModal();
       closeAccountModal();
       closeDetailsModal();
       closeAddModal();
@@ -4914,6 +5586,7 @@
       }
       pendingLoginHandle = null;
       sessionUnlocked = false;
+      lockStage = "layer1";
       currentHandle = null;
       currentUser = null;
       currentProfile = null;
@@ -5008,64 +5681,7 @@
     }
 
     function blingaLogoSVG(uid) {
-      return `
-        <svg viewBox="0 0 184 134" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Blinga Wallets Logo">
-          <defs>
-            <linearGradient id="jcBg_${uid}" x1="24" y1="8" x2="160" y2="94" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#2b2b30"/>
-              <stop offset="50%" stop-color="#17171a"/>
-              <stop offset="78%" stop-color="#2f2225"/>
-              <stop offset="100%" stop-color="#121215"/>
-            </linearGradient>
-            <linearGradient id="spBg_${uid}" x1="22" y1="42" x2="158" y2="128" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#eef3f2"/>
-              <stop offset="46%" stop-color="#d8e2e0"/>
-              <stop offset="72%" stop-color="#f4f8f7"/>
-              <stop offset="100%" stop-color="#c6d5d2"/>
-            </linearGradient>
-            <linearGradient id="chip_${uid}" x1="0" y1="0" x2="16" y2="11" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#FAF5E8"/>
-              <stop offset="55%" stop-color="#E2D3B5"/>
-              <stop offset="100%" stop-color="#C8B48D"/>
-            </linearGradient>
-            <linearGradient id="sheen_${uid}" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="35%" stop-color="#ffffff" stop-opacity="0"/>
-              <stop offset="50%" stop-color="#ffffff" stop-opacity="0.2"/>
-              <stop offset="65%" stop-color="#ffffff" stop-opacity="0"/>
-            </linearGradient>
-            <filter id="cardDrop_${uid}" x="-12%" y="-12%" width="128%" height="132%">
-              <feDropShadow dx="0" dy="5" stdDeviation="4.5" flood-color="#000000" flood-opacity="0.45"/>
-            </filter>
-          </defs>
-
-          <!-- Back Layer: JazzCash (Dark Titanium) -->
-          <g transform="rotate(2 92 51)" filter="url(#cardDrop_${uid})">
-            <rect x="24" y="8" width="136" height="86" rx="10" fill="url(#jcBg_${uid})" stroke="rgba(255,255,255,0.28)" stroke-width="1.3"/>
-            <rect x="24" y="8" width="136" height="86" rx="10" fill="url(#sheen_${uid})" opacity="0.4"/>
-            <rect x="33" y="16" width="16" height="5" rx="1.6" fill="#d92d20"/>
-            <text x="150" y="21.5" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="8" font-weight="600" fill="rgba(245,245,247,0.9)">JazzCash</text>
-            <text x="33" y="32" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="8.2" font-weight="700" letter-spacing="0.4" fill="#f5f5f7">•••• 0000</text>
-            <text x="33" y="42.5" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="6.8" font-weight="700" letter-spacing="0.8" fill="rgba(245,245,247,0.74)">ALI</text>
-          </g>
-
-          <!-- Front Layer: SadaPay (White Pearl Titanium, tilted upward on right side) -->
-          <g transform="rotate(-7 90 85)" filter="url(#cardDrop_${uid})">
-            <rect x="22" y="42" width="136" height="86" rx="10" fill="url(#spBg_${uid})" stroke="rgba(15,23,42,0.16)" stroke-width="1.2"/>
-            <rect x="23" y="43" width="134" height="84" rx="9" fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="1"/>
-            <rect x="22" y="42" width="136" height="86" rx="10" fill="url(#sheen_${uid})" opacity="0.6"/>
-            <circle cx="35" cy="55" r="3.6" fill="#14b8a6"/>
-            <circle cx="40.2" cy="55" r="3.6" fill="#ff7a59" opacity="0.92"/>
-            <text x="148" y="57.5" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="8" font-weight="600" fill="rgba(20,22,26,0.78)">SadaPay</text>
-            <g transform="translate(32, 70)">
-              <rect width="16" height="11.5" rx="2.2" fill="url(#chip_${uid})" stroke="rgba(120,95,50,0.32)" stroke-width="0.65"/>
-              <path d="M5.5 0v11.5M10.5 0v11.5M0 5.8h16" stroke="rgba(85,66,36,0.26)" stroke-width="0.55"/>
-            </g>
-            <text x="32" y="103" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" font-weight="700" letter-spacing="0.5" fill="#14161a">•••• 0000</text>
-            <text x="32" y="115" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="7" font-weight="700" letter-spacing="0.85" fill="rgba(20,22,26,0.72)">MUZAMIL</text>
-            <circle cx="136" cy="110" r="4.5" fill="#eb001b" opacity="0.9"/>
-            <circle cx="141.5" cy="110" r="4.5" fill="#f79e1b" opacity="0.88"/>
-          </g>
-        </svg>`;
+      return `<img class="brand-logo-img" src="/assets/aistudio/IMG_0684_332bde63.png" alt="Blinga Wallets Logo" draggable="false" />`;
     }
 
     function initStaticIcons() {
@@ -5122,7 +5738,7 @@
     function applyAppearancePreferences() {
       const validBgs = new Set(["solid", "starry", "dots", "grid", "carbon"]);
       if (!validBgs.has(appBgStyle)) {
-        appBgStyle = "solid";
+        appBgStyle = "carbon";
         safeStore.setItem("wallet_bg_style", appBgStyle);
       }
       const activeId = document.querySelector(".view.active")?.id || "bootView";
@@ -6654,18 +7270,26 @@
       `;
     }
 
+    function describeLockConfigShort(sub) {
+      if (!sub) return "Not Set";
+      if (sub.method === "pin") return `${sub.length || 4}-Digit PIN`;
+      if (sub.method === "pattern") return "4\u00d74 Pattern Lock";
+      if (sub.method === "password") return "Text Password";
+      return "Enabled";
+    }
+
     function openAccountModal() {
       const sheet = document.getElementById("accountSheet");
       const uid = activeLockUid();
       const lockCfg = uid ? getVaultLockConfig(uid) : null;
 
-      let lockDesc = "Required";
-      if (lockCfg) {
-        if (lockCfg.method === "pin") lockDesc = `${lockCfg.length || 4}-Digit PIN`;
-        else if (lockCfg.method === "pattern") lockDesc = "4\u00d74 Pattern Lock";
-        else if (lockCfg.method === "password") lockDesc = "Text Password";
-        else lockDesc = "Enabled";
-      }
+      const lockDesc = lockCfg ? describeLockConfigShort(lockCfg) : "Required";
+      const dualDesc = lockCfg?.secondary
+        ? `Active \u2022 ${describeLockConfigShort(lockCfg.secondary)}`
+        : "Off (Single Lock)";
+      const phoneMasked = currentProfile?.phone_number
+        ? maskPhoneNumber(currentProfile.phone_number)
+        : "Not set \u2014 Tap to add";
 
       const name = currentProfile?.full_name || "Vault Owner";
       const handleLabel = currentUser?.handle || currentHandle || "@vault";
@@ -6716,12 +7340,28 @@
             </div>
           </div>
 
-          <div class="detail-row" onclick="closeAccountModal(); openLockSetupModal();">
+          <div class="detail-row" onclick="closeAccountModal(); openLockSetupModal('primary');">
             <div class="detail-row-text">
-              <div class="detail-lbl">Vault Lock (Mandatory)</div>
+              <div class="detail-lbl">Primary Vault Lock (Layer 1)</div>
               <div class="detail-val" style="font-size:13.5px;">${esc(lockDesc)}</div>
             </div>
             <span class="water-pill" style="min-height:30px; padding:5px 12px; font-size:12px;">Change</span>
+          </div>
+
+          <div class="detail-row" onclick="closeAccountModal(); openLockSetupModal('secondary');">
+            <div class="detail-row-text">
+              <div class="detail-lbl">Dual Password (Layer 2)</div>
+              <div class="detail-val" style="font-size:13.5px;">${esc(dualDesc)}</div>
+            </div>
+            <span class="water-pill" style="min-height:30px; padding:5px 12px; font-size:12px;">${lockCfg?.secondary ? "Change" : "Add"}</span>
+          </div>
+
+          <div class="detail-row" onclick="closeAccountModal(); openPhoneModal();">
+            <div class="detail-row-text">
+              <div class="detail-lbl">Recovery Phone (4th-Attempt Lockout)</div>
+              <div class="detail-val" style="font-size:13.5px;">${esc(phoneMasked)}</div>
+            </div>
+            <span class="water-pill" style="min-height:30px; padding:5px 12px; font-size:12px;">${currentProfile?.phone_number ? "Change" : "Add"}</span>
           </div>
         </div>
 
@@ -6855,7 +7495,9 @@
         detailsModal: () => closeDetailsModal(),
         addModal: () => closeAddModal(),
         accountModal: () => closeAccountModal(),
-        lockSetupModal: () => closeLockSetupModal()
+        lockSetupModal: () => closeLockSetupModal(),
+        securityNoticeModal: () => closeSecurityNoticeModal(),
+        phoneModal: () => closePhoneModal()
       };
 
       document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
